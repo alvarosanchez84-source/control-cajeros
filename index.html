@@ -8,23 +8,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e4edf0);--mut:light-dark(#566870,#9db1b9);--card:light-dark(#fff,#122a35);--line:light-dark(#dcdfd3,#28434f);--sea:light-dark(#bfe3ee,#1b4252);--acc:#d6127e;--warn:light-dark(#a8551b,#e8a066);--ok:light-dark(#1d7656,#5fc99f);--bar:#13242e}
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f3,#121212);--ink:light-dark(#1a1a1a,#f2f2ee);--mut:light-dark(#62625c,#a8a89f);--card:light-dark(#fff,#1d1d1b);--line:light-dark(#e2e2dc,#34342f);--sea:light-dark(#fff3b8,#3a3310);--acc:#ffd100;--hot:light-dark(#c8371b,#ff7a5c);--warn:light-dark(#b45309,#f0a35c);--ok:light-dark(#1d7656,#5fc99f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.08;margin:0}h1{font-size:clamp(28px,5vw,44px);font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:17px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;min-height:44px;background:var(--ink);color:var(--bg);font-weight:600}
-button.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}button.acc{background:var(--acc);color:#fff}button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}button.acc{background:var(--acc);color:#1a1a1a}button.sm{min-height:36px;padding:6px 12px;font-size:14px}
 button:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+:focus-visible{outline:3px solid #b38f00;outline-offset:2px}
 input,select,textarea{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px;width:100%}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-size:13px;color:var(--mut);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
 .mut{color:var(--mut)}.small{font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
 .chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
-.c-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.c-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.c-acc{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}.c-mut{background:color-mix(in srgb,var(--mut) 16%,transparent);color:var(--mut)}
+.c-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.c-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.c-acc{background:color-mix(in srgb,var(--acc) 45%,transparent);color:var(--ink)}.c-hot{background:color-mix(in srgb,var(--hot) 16%,transparent);color:var(--hot)}.c-mut{background:color-mix(in srgb,var(--mut) 16%,transparent);color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media print{header nav,.noprint,#drawer,#toast{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid}}
@@ -34,20 +34,20 @@ input,select,textarea{background:var(--card);border:1.5px solid var(--line);bord
 <body>
 
 <style>
-header{background:var(--ink);color:var(--bg)}
+header{background:var(--acc);color:#1a1a1a}
 header .top{display:flex;align-items:center;gap:14px;padding-block:14px}
 header .logo{width:34px;height:34px;flex:none}
 header b{font-size:19px;font-weight:800}
 header .who{margin-left:auto;font-size:14px;text-align:right;line-height:1.2}
-header .who button{background:transparent;color:var(--bg);border:1.5px solid color-mix(in srgb,var(--bg) 40%,transparent);margin-left:8px}
+header .who button{background:transparent;color:#1a1a1a;border:1.5px solid rgba(0,0,0,.35);margin-left:8px}
 header nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
-header nav a{flex:none;color:var(--bg);text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:600;white-space:nowrap;opacity:.75}
+header nav a{flex:none;color:#1a1a1a;text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:600;white-space:nowrap;opacity:.75}
 header nav a.on{background:var(--bg);color:var(--ink);opacity:1}
 .demo{background:var(--sea);font-size:13px;padding:6px 0}
 </style>
 <header>
   <div class="wrap top">
-    <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="3" width="24" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="9" y="7" width="16" height="9" rx="1.5" fill="#d6127e"/><rect x="10" y="20" width="14" height="2.4" fill="currentColor"/><rect x="10" y="25" width="9" height="2.4" fill="currentColor"/></svg>
+    <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="3" width="24" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="9" y="7" width="16" height="9" rx="1.5" fill="#ffd100" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="20" width="14" height="2.4" fill="currentColor"/><rect x="10" y="25" width="9" height="2.4" fill="currentColor"/></svg>
     <b>Control de cajeros</b>
     <div class="who" id="who"></div>
   </div>
@@ -61,13 +61,13 @@ main{padding-block:26px 60px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .kpi big{display:block;font-size:34px;font-weight:800;line-height:1.1}
-.kpi.hot big{color:var(--acc)}
+.kpi.hot big{color:var(--hot)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-bottom:16px}
 .card h2{margin-bottom:4px}.card .sub{margin:0 0 14px}
 .hb{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) auto;gap:8px 12px;align-items:center;margin-bottom:9px;font-size:14px}
 .track{height:20px;background:color-mix(in srgb,var(--mut) 14%,transparent);border-radius:4px;position:relative;display:flex;overflow:visible}
 .track i{display:block;height:100%}
-.track .pp{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--acc);border-radius:2px}
+.track .pp{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--hot);border-radius:2px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
 .svgc{width:100%;height:230px;display:block}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
@@ -131,7 +131,7 @@ function genDemo(){
     for(const[el,p]of ex)if(r()<p)it.push({el,qty:1});
     it.sort((a,b)=>a.el.localeCompare(b.el));kits.push({id:e.id+'-'+t.id,entidad:e.id,tipo:t.id,items:it});
   }
-  const usuarios=[{id:'u1',nombre:'Álvaro Sánchez',email:'',rol:'admin'},{id:'u2',nombre:'Marta Gil',email:'',rol:'cliente',entidad:'E1'},{id:'u3',nombre:'Jorge Ruiz',email:'',rol:'cliente',entidad:'E2'},{id:'u4',nombre:'Lucía Pardo',email:'',rol:'cliente',entidad:'E3'},{id:'u5',nombre:'Pedro Vidal',email:'',rol:'cliente',entidad:'E4'},{id:'u6',nombre:'Dirección de operaciones',email:'',rol:'consulta'}];
+  const usuarios=[{id:'u1',nombre:'Álvaro Sánchez',email:'',rol:'admin'},{id:'u2',nombre:'Marta Gil',email:'',rol:'cliente',entidad:'E1'},{id:'u3',nombre:'Jorge Ruiz',email:'',rol:'cliente',entidad:'E2'},{id:'u4',nombre:'Lucía Pardo',email:'',rol:'cliente',entidad:'E3'},{id:'u5',nombre:'Pedro Vidal',email:'',rol:'cliente',entidad:'E4'},{id:'u6',nombre:'Carlos Moreno',email:'',rol:'tecnico'},{id:'u7',nombre:'Iván Herrera',email:'',rol:'tecnico'}];
   const cliOf=e=>usuarios.find(u=>u.entidad===e).nombre;
   const locs=['Madrid','Alcalá de Henares','Getafe','Móstoles','Toledo','Talavera de la Reina','Guadalajara','Cuenca','Ciudad Real','Albacete','Badajoz','Cáceres','Mérida','Las Palmas de G.C.','Santa Cruz de Tenerife'];
   const calles=['C/ Mayor','Av. de la Constitución','C/ Real','Plaza de España','C/ Toledo','Av. de Portugal','C/ San Juan','Paseo de la Estación','C/ Alcalá','Av. Juan Carlos I','C/ del Carmen','Ronda Sur'];
@@ -172,7 +172,7 @@ function genDemo(){
 
 /* ---------- almacenamiento (se sustituirá por Supabase) ---------- */
 const KEY='controlCajeros_v1';let D=null,U=null;
-function load(){try{const s=localStorage.getItem(KEY);if(s)D=JSON.parse(s)}catch(e){}if(!D)D=genDemo();try{const u=localStorage.getItem(KEY+'_u');if(u)U=D.usuarios.find(x=>x.id===u)||null}catch(e){}}
+function load(){try{const s=localStorage.getItem(KEY);if(s)D=JSON.parse(s)}catch(e){}if(!D)D=genDemo();if(!D.usuarios.some(u=>u.rol==='tecnico')){D.usuarios=D.usuarios.filter(u=>u.rol!=='consulta');D.usuarios.push({id:'u6t',nombre:'Carlos Moreno',email:'',rol:'tecnico'},{id:'u7t',nombre:'Iván Herrera',email:'',rol:'tecnico'});save()}try{const u=localStorage.getItem(KEY+'_u');if(u)U=D.usuarios.find(x=>x.id===u)||null}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 function setUser(u){U=u;try{u?localStorage.setItem(KEY+'_u',u.id):localStorage.removeItem(KEY+'_u')}catch(e){}}
 
@@ -196,16 +196,16 @@ function estCaj(c){const n=c.elems.length,i=c.elems.filter(x=>x.estado==='instal
   const est=i===n?'completado':i>0||inc?'encurso':'pendiente';
   const fin=est==='completado'?c.elems.reduce((m,x)=>x.fecha>m?x.fecha:m,''):null;return{n,i,inc,est,fin}}
 const EST={completado:['Completado','c-ok'],encurso:['En curso','c-acc'],pendiente:['Pendiente','c-mut']};
-const STK={ok:['Correcto','c-ok'],encamino:['Cubierto por pedido','c-mut'],bajo:['Pedir','c-warn'],agotado:['Agotado','c-acc']};
+const STK={ok:['Correcto','c-ok'],encamino:['Cubierto por pedido','c-mut'],bajo:['Pedir','c-warn'],agotado:['Agotado','c-hot']};
 const chip=([t,c])=>`<span class="chip ${c}">${esc(t)}</span>`;
 const kitOf=(e,t)=>D.kits.find(k=>k.entidad===e&&k.tipo===t);
 
 /* ---------- permisos ---------- */
 const VIEWS=[['panel','Panel'],['cajeros','Cajeros'],['stock','Stock'],['solicitudes','Solicitudes'],['config','Configuración']];
-const canView=v=>U&&(U.rol==='admin'||(U.rol==='consulta'&&v!=='config')||(U.rol==='cliente'&&(v==='panel'||v==='cajeros')));
-const canAct=c=>U&&(U.rol==='admin'||(U.rol==='cliente'&&U.entidad===c.entidad));
+const canView=v=>U&&(U.rol==='admin'||(U.rol==='tecnico'&&v!=='config'&&v!=='solicitudes')||(U.rol==='cliente'&&(v==='panel'||v==='cajeros')));
+const canAct=c=>U&&(U.rol==='admin'||U.rol==='tecnico'||(U.rol==='cliente'&&U.entidad===c.entidad));
 const myCaj=()=>U.rol==='cliente'?D.cajeros.filter(c=>c.entidad===U.entidad):D.cajeros;
-const ROL={admin:'Administrador',cliente:'Cliente',consulta:'Consulta'};
+const ROL={admin:'Administrador',tecnico:'Técnico',cliente:'Cliente'};
 
 /* ---------- render principal ---------- */
 let view='panel',fil={q:'',ent:'',est:'',lim:40},draft=null,cfgTab='kits',kitSel={e:'E1',t:'T1'},adjOpen=null,incOpen=null,openCaj=null;
@@ -236,7 +236,7 @@ function vPanel(){
   const title=`La semana pasada se completaron ${last} cajeros${inOk?', dentro del objetivo':', por debajo del objetivo'} de ${cfg.objMin}-${cfg.objMax}`;
   $('#view').innerHTML=`
   <section class="hero"><p class="mut" style="margin:0">${U.rol==='cliente'?esc(ENT(U.entidad).nombre)+' · ':''}Informe a ${fdl(today())}</p><h1>${esc(title)}</h1>
-  <p class="mut" style="margin:0">Media de las últimas 4 semanas: ${n1(avg4)} cajeros/semana.${ritmo?` A este ritmo, los ${pen} pendientes se terminan en unas ${ritmo} semanas.`:''}${admin&&bajos.length?` <b style="color:var(--acc)">${bajos.length} elementos hay que pedirlos ya.</b>`:''}</p></section>
+  <p class="mut" style="margin:0">Media de las últimas 4 semanas: ${n1(avg4)} cajeros/semana.${ritmo?` A este ritmo, los ${pen} pendientes se terminan en unas ${ritmo} semanas.`:''}${admin&&bajos.length?` <b style="color:var(--hot)">${bajos.length} elementos hay que pedirlos ya.</b>`:''}</p></section>
   <div class="kpis">
     <div class="kpi"><span class="small mut">Completados</span><big>${comp}</big><span class="small mut">${tot?Math.round(comp/tot*100):0}% de ${tot}</span></div>
     <div class="kpi"><span class="small mut">En curso</span><big>${cur}</big><span class="small mut">con algún elemento puesto</span></div>
@@ -251,7 +251,7 @@ function vPanel(){
     <div class="legend"><span style="--c:var(--ok)">Completado</span><span style="--c:var(--acc)">En curso</span><span style="--c:color-mix(in srgb,var(--mut) 35%,transparent)">Pendiente</span></div></div>
   </div>
   ${admin?`<div class="grid2">
-    <div class="card"><h2>Stock frente al punto de pedido</h2><p class="sub small mut">Barra: stock actual · raya rosa: punto de pedido · derecha: días de cobertura.</p><div id="ch3"></div></div>
+    <div class="card"><h2>Stock frente al punto de pedido</h2><p class="sub small mut">Barra: stock actual · raya roja: punto de pedido · derecha: días de cobertura.</p><div id="ch3"></div></div>
     <div class="card"><h2>Elementos instalados por semana</h2><p class="sub small mut">Unidades que salen del almacén.</p><svg class="svgc" id="ch4" role="img" aria-label="Elementos instalados por semana"></svg></div>
   </div>
   <div class="card" style="margin-bottom:16px"><h2>Previsión de rotura de stock</h2><p class="sub small mut">Ordenado por la fecha en la que se acabaría cada elemento al ritmo actual.</p>
@@ -272,15 +272,15 @@ let chartsDraw=null;
 function axisMax(v){const m=Math.max(1,...v);const s=m<=10?2:m<=25?5:m<=60?10:m<=150?25:50;return Math.ceil(m*1.1/s)*s}
 function bars(svg,lab,v,band){if(!svg)return;const w=svg.clientWidth||600,h=230,L=30,B=26,T=8;const mx=axisMax([...v,band?band[1]:0]);const y=x=>T+(h-T-B)*(1-x/mx);const bw=(w-L)/v.length;
   let s='';for(let k=0;k<=4;k++){const val=mx/4*k;s+=`<line x1="${L}" x2="${w}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${Math.round(val)}</text>`}
-  if(band)s+=`<rect x="${L}" width="${w-L}" y="${y(band[1])}" height="${y(band[0])-y(band[1])}" fill="var(--acc)" opacity=".13"/>`;
+  if(band)s+=`<rect x="${L}" width="${w-L}" y="${y(band[1])}" height="${y(band[0])-y(band[1])}" fill="var(--acc)" opacity=".35"/>`;
   v.forEach((x,i)=>{const bx=L+i*bw+bw*.18,bww=bw*.64;s+=`<rect x="${bx}" y="${y(x)}" width="${bww}" height="${h-B-y(x)}" rx="3" fill="${i===v.length-1?'var(--mut)':band&&x<band[0]?'var(--warn)':'var(--ink)'}"><title>${esc(lab[i])}: ${x}</title></rect>`;
     if(bw>26)s+=`<text x="${bx+bww/2}" y="${y(x)-4}" font-size="11" text-anchor="middle" fill="var(--ink)">${x}</text>`;
     if(i%(bw<44?2:1)===0)s+=`<text x="${bx+bww/2}" y="${h-8}" font-size="11" text-anchor="middle" fill="var(--mut)">${esc(lab[i])}</text>`});
   svg.innerHTML=s}
 function line(svg,lab,v){if(!svg)return;const w=svg.clientWidth||600,h=230,L=34,B=26,T=10,R=10;const mx=axisMax(v);const y=x=>T+(h-T-B)*(1-x/mx);const x=i=>L+(w-L-R)*i/(v.length-1);
   let s='';for(let k=0;k<=4;k++){const val=mx/4*k;s+=`<line x1="${L}" x2="${w}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${Math.round(val)}</text>`}
-  s+=`<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${v.map((q,i)=>x(i)+','+y(q)).join(' ')}"/>`;
-  v.forEach((q,i)=>{s+=`<circle cx="${x(i)}" cy="${y(q)}" r="3.5" fill="var(--acc)"><title>${esc(lab[i])}: ${q}</title></circle>`;if(i%((w<520)?3:2)===0||i===v.length-1)s+=`<text x="${x(i)}" y="${h-8}" font-size="11" text-anchor="middle" fill="var(--mut)">${esc(lab[i])}</text>`});
+  s+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${v.map((q,i)=>x(i)+','+y(q)).join(' ')}"/>`;
+  v.forEach((q,i)=>{s+=`<circle cx="${x(i)}" cy="${y(q)}" r="4.5" fill="var(--acc)" stroke="var(--ink)" stroke-width="1.5"><title>${esc(lab[i])}: ${q}</title></circle>`;if(i%((w<520)?3:2)===0||i===v.length-1)s+=`<text x="${x(i)}" y="${h-8}" font-size="11" text-anchor="middle" fill="var(--mut)">${esc(lab[i])}</text>`});
   svg.innerHTML=s}
 const ro=new ResizeObserver(()=>{if(view==='panel'&&chartsDraw)chartsDraw()});ro.observe(document.body);
 
@@ -387,11 +387,11 @@ function vConfig(){
     <form class="card form" id="fEl"><label>Código<input name="codigo" required></label><label>Nombre<input name="nombre" required></label><label>Stock inicial<input name="st" type="number" min="0" value="0"></label><button>Añadir elemento</button></form>`}
   if(cfgTab==='catalogo'){h+=`<div class="grid2"><div class="card"><h2>Entidades</h2><ul>${D.entidades.map(e=>`<li>${esc(e.nombre)}</li>`).join('')}</ul><form class="row" id="fEnt"><input name="n" placeholder="Nueva entidad" required style="flex:1"><button>Añadir</button></form></div>
     <div class="card"><h2>Tipos de cajero</h2><ul>${D.tipos.map(e=>`<li>${esc(e.nombre)}</li>`).join('')}</ul><form class="row" id="fTip"><input name="n" placeholder="Nuevo tipo" required style="flex:1"><button>Añadir</button></form></div></div>`}
-  if(cfgTab==='usuarios'){h+=`<p class="mut">Administrador: todo. Cliente: ve y marca solo los cajeros de su entidad. Consulta: panel, cajeros, stock y solicitudes sin poder cambiar nada.</p>
+  if(cfgTab==='usuarios'){h+=`<p class="mut">Administrador: todo. Técnico: panel, todos los cajeros (marca instalaciones e incidencias) y stock en lectura. Cliente: panel y solo los cajeros de su entidad, que también puede marcar.</p>
     <div class="card scroll" style="margin-bottom:16px"><table class="stack"><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Entidad</th><th></th></tr></thead><tbody>
     ${D.usuarios.map(u=>`<tr><td>${esc(u.nombre)}</td><td>${esc(u.email)}</td><td>${ROL[u.rol]}</td><td>${u.entidad?esc(ENT(u.entidad).nombre):''}</td><td>${u.id!==U.id?`<button class="sm sec" data-a="userDel" data-id="${esc(u.id)}">Quitar</button>`:''}</td></tr>`).join('')}</tbody></table></div>
     <form class="card form" id="fUser"><label>Nombre<input name="nombre" required></label><label>Email<input name="email" type="email"></label>
-    <label>Rol<select name="rol"><option value="cliente">Cliente</option><option value="consulta">Consulta</option><option value="admin">Administrador</option></select></label>
+    <label>Rol<select name="rol"><option value="tecnico">Técnico</option><option value="cliente">Cliente</option><option value="admin">Administrador</option></select></label>
     <label>Entidad (clientes)<select name="entidad">${D.entidades.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></label><button>Añadir usuario</button></form>`}
   if(cfgTab==='param'){const c=D.cfg;h+=`<form class="card form" id="fPar">
     <label>Plazo de entrega si aún no hay histórico (días laborables)<input name="plazo" type="number" min="1" value="${c.plazo}"></label>
