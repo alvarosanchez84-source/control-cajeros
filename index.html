@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f6f3,#121212);--ink:light-dark(#1a1a1a,#f2f2ee);--mut:light-dark(#62625c,#a8a89f);--card:light-dark(#fff,#1d1d1b);--line:light-dark(#e2e2dc,#34342f);--sea:light-dark(#fff3b8,#3a3310);--acc:#ffd100;--hot:light-dark(#c8371b,#ff7a5c);--warn:light-dark(#b45309,#f0a35c);--ok:light-dark(#1d7656,#5fc99f)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f3,#121212);--ink:light-dark(#1a1a1a,#f2f2ee);--mut:light-dark(#62625c,#a8a89f);--card:light-dark(#fff,#1d1d1b);--line:light-dark(#e2e2dc,#34342f);--sea:light-dark(#fff3b8,#3a3310);--acc:#ffd300;--hot:light-dark(#c8371b,#ff7a5c);--warn:light-dark(#b45309,#f0a35c);--ok:light-dark(#1d7656,#5fc99f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
@@ -36,7 +36,7 @@ input,select,textarea{background:var(--card);border:1.5px solid var(--line);bord
 <style>
 header{background:var(--acc);color:#1a1a1a}
 header .top{display:flex;align-items:center;gap:14px;padding-block:14px}
-header .logo{width:34px;height:34px;flex:none}
+header .logo{height:44px;width:auto;flex:none}header b{border-left:2px solid rgba(0,0,0,.25);padding-left:14px}@media(max-width:480px){header .logo{height:34px}header b{font-size:16px!important;padding-left:10px}}
 header b{font-size:19px;font-weight:800}
 header .who{margin-left:auto;font-size:14px;text-align:right;line-height:1.2}
 header .who button{background:transparent;color:#1a1a1a;border:1.5px solid rgba(0,0,0,.35);margin-left:8px}
@@ -47,7 +47,7 @@ header nav a.on{background:var(--bg);color:var(--ink);opacity:1}
 </style>
 <header>
   <div class="wrap top">
-    <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="3" width="24" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="9" y="7" width="16" height="9" rx="1.5" fill="#ffd100" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="20" width="14" height="2.4" fill="currentColor"/><rect x="10" y="25" width="9" height="2.4" fill="currentColor"/></svg>
+    <img class="logo" src="logo.jpg" alt="Prosegur Security">
     <b>Control de cajeros</b>
     <div class="who" id="who"></div>
   </div>
