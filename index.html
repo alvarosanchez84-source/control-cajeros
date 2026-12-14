@@ -235,14 +235,18 @@ function vPanel(){
   const admin=U.rol!=='cliente'&&!entSel;const codes=new Set(cs.map(c=>c.codigo));
   const st=admin?D.elementos.map(e=>info(e.id)):[];const bajos=st.filter(s=>s.estado==='bajo'||s.estado==='agotado');
   const elw=W.map(w=>{const we=addDays(w,7);let q=0;for(const m of D.movs)if(m.t==='salida'&&m.f>=w&&m.f<we&&codes.has(m.ref))q-=m.q;return q});
-  const cj=n=>n===1?'1 cajero':n+' cajeros';
-  const title=entSel?`La semana pasada se ${last===1?'completó':'completaron'} ${cj(last)} de ${ENT(entSel).nombre}`:`La semana pasada se completaron ${last} cajeros${inOk?', dentro del objetivo':', por debajo del objetivo'} de ${cfg.objMin}-${cfg.objMax}`;
   const cfg2=D.cfg;
   $('#view').innerHTML=`
   ${U.rol!=='cliente'?`<div class="toolbar noprint"><label style="flex:1 1 220px">Informe de<select id="pEnt"><option value="">Todas las entidades</option>${D.entidades.map(e=>`<option value="${e.id}" ${pEnt===e.id?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></label><button data-a="print" style="align-self:end">Sacar informe (PDF)</button></div>`:''}
-  <div class="phead"><img src="${esc(cfg2.logo||'logo.jpg')}" alt="Logo"><div><b style="font-size:20px">${esc(cfg2.empresa||'')}</b><br>Informe de instalaciones en cajeros${entSel?' &nbsp;·&nbsp; '+esc(ENT(entSel).nombre):' &nbsp;·&nbsp; Todas las entidades'}<br><span class="small">${fd(today())}</span></div></div>
-  <section class="hero"><p class="mut" style="margin:0">${entSel?esc(ENT(entSel).nombre)+' &nbsp;·&nbsp; ':''}Informe a ${fdl(today())}</p><h1>${esc(title)}</h1>
-  <p class="mut" style="margin:0">Media de las últimas 4 semanas: ${n1(avg4)} cajeros/semana.${ritmo?` A este ritmo, los ${pen} pendientes se terminan en unas ${ritmo} semanas.`:''}${admin&&bajos.length?` <b style="color:var(--hot)">${bajos.length} elementos hay que pedirlos ya.</b>`:''}</p></section>
+  <div class="phead"><img src="${esc(cfg2.logo||'logo.jpg')}" alt="Logo"><span style="margin-left:auto;text-align:right" class="small">Fecha de emisión<br><b>${fd(today())}</b></span></div>
+  <section class="hero"><h1>Informe ejecutivo de instalaciones</h1><p class="mut" style="margin:0">${entSel?esc(ENT(entSel).nombre):'Todas las entidades'} &nbsp;·&nbsp; situación a ${pd(today()).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}</p>
+  <div class="card" style="margin-top:12px"><h3 style="margin-bottom:8px">Resumen</h3><ul style="margin:0;padding-left:20px;display:grid;gap:4px">
+   <li><b>Avance:</b> ${comp} de ${tot} cajeros completados (${tot?Math.round(comp/tot*100):0}%), ${cur} en curso y ${pen} pendientes.</li>
+   <li><b>Ritmo:</b> ${n1(avg4)} cajeros/semana de media en las últimas 4 semanas; ${last} la semana anterior${entSel?'':` (objetivo ${cfg.objMin}-${cfg.objMax}: ${inOk?'cumplido':'no cumplido'})`}.</li>
+   ${ritmo?`<li><b>Previsión:</b> finalización de los pendientes en torno al ${fd(addWd(today(),ritmo*5))} (${ritmo} semanas).</li>`:''}
+   <li><b>Incidencias abiertas:</b> ${inc?inc+' cajeros bloqueados':'ninguna'}.</li>
+   ${admin?`<li><b>Material:</b> ${bajos.length?bajos.length+' referencias por debajo del punto de pedido':'stock suficiente en todas las referencias'}; plazo real de reposición ${n1(plazoReal())} días laborables.</li>`:''}
+  </ul></div></section>
   <div class="kpis">
     <div class="kpi"><span class="small mut">Completados</span><big>${comp}</big><span class="small mut">${tot?Math.round(comp/tot*100):0}% de ${tot}</span></div>
     <div class="kpi"><span class="small mut">En curso</span><big>${cur}</big><span class="small mut">con algún elemento puesto</span></div>
@@ -277,16 +281,16 @@ function vPanel(){
   draw();chartsDraw=draw;
 }
 let chartsDraw=null;
-function axisMax(v){const m=Math.max(1,...v);const s=m<=10?2:m<=25?5:m<=60?10:m<=150?25:50;return Math.ceil(m*1.1/s)*s}
+function axisMax(v){const m=Math.max(1,...v)*1.1;const st=[1,2,5,10,20,25,50,100,200,250,500].find(x=>x>=m/4)||1000;axStep=st;return Math.ceil(m/st)*st}let axStep=1;
 function bars(svg,lab,v,band){if(!svg)return;const w=svg.clientWidth||600,h=230,L=30,B=26,T=8;const mx=axisMax([...v,band?band[1]:0]);const y=x=>T+(h-T-B)*(1-x/mx);const bw=(w-L)/v.length;
-  let s='';for(let k=0;k<=4;k++){const val=mx/4*k;s+=`<line x1="${L}" x2="${w}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${Math.round(val)}</text>`}
+  let s='';for(let val=0;val<=mx+1e-9;val+=axStep){s+=`<line x1="${L}" x2="${w}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${Math.round(val)}</text>`}
   if(band)s+=`<rect x="${L}" width="${w-L}" y="${y(band[1])}" height="${y(band[0])-y(band[1])}" fill="var(--acc)" opacity=".35"/>`;
   v.forEach((x,i)=>{const bx=L+i*bw+bw*.18,bww=bw*.64;s+=`<rect x="${bx}" y="${y(x)}" width="${bww}" height="${h-B-y(x)}" rx="3" fill="${i===v.length-1?'var(--mut)':band&&x<band[0]?'var(--warn)':'var(--ink)'}"><title>${esc(lab[i])}: ${x}</title></rect>`;
     if(bw>26)s+=`<text x="${bx+bww/2}" y="${y(x)-4}" font-size="11" text-anchor="middle" fill="var(--ink)">${x}</text>`;
     if(i%(bw<44?2:1)===0)s+=`<text x="${bx+bww/2}" y="${h-8}" font-size="11" text-anchor="middle" fill="var(--mut)">${esc(lab[i])}</text>`});
   svg.innerHTML=s}
 function line(svg,lab,v){if(!svg)return;const w=svg.clientWidth||600,h=230,L=34,B=26,T=10,R=10;const mx=axisMax(v);const y=x=>T+(h-T-B)*(1-x/mx);const x=i=>L+(w-L-R)*i/(v.length-1);
-  let s='';for(let k=0;k<=4;k++){const val=mx/4*k;s+=`<line x1="${L}" x2="${w}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${Math.round(val)}</text>`}
+  let s='';for(let val=0;val<=mx+1e-9;val+=axStep){s+=`<line x1="${L}" x2="${w}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${Math.round(val)}</text>`}
   s+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${v.map((q,i)=>x(i)+','+y(q)).join(' ')}"/>`;
   v.forEach((q,i)=>{s+=`<circle cx="${x(i)}" cy="${y(q)}" r="4.5" fill="var(--acc)" stroke="var(--ink)" stroke-width="1.5"><title>${esc(lab[i])}: ${q}</title></circle>`;if(i%((w<520)?3:2)===0||i===v.length-1)s+=`<text x="${x(i)}" y="${h-8}" font-size="11" text-anchor="middle" fill="var(--mut)">${esc(lab[i])}</text>`});
   svg.innerHTML=s}
