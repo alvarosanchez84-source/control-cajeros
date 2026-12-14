@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Control de cajeros</title>
-<meta name="claude:search" content="Aplicación de control de instalaciones de elementos de seguridad en cajeros: estado por cajero, kits por entidad y tipo, stock con punto de pedido automático, solicitudes de reposición a almacén e informes ejecutivos con gráficos.">
+<meta name="claude:search" content="Aplicación de control de instalaciones de elementos de seguridad en cajeros: estado por cajero, kits por cliente y tipo de cajero, stock por cliente con mínimo y máximo, solicitudes agrupadas de material a almacén en Excel, pedidos de reposición e informes ejecutivos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -19,6 +19,7 @@ button.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line
 button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid #b38f00;outline-offset:2px}
 input,select,textarea{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#1a1a1a}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-size:13px;color:var(--mut);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
 .mut{color:var(--mut)}.small{font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1}
@@ -27,7 +28,7 @@ input,select,textarea{background:var(--card);border:1.5px solid var(--line);bord
 .c-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.c-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.c-acc{background:color-mix(in srgb,var(--acc) 45%,transparent);color:var(--ink)}.c-hot{background:color-mix(in srgb,var(--hot) 16%,transparent);color:var(--hot)}.c-mut{background:color-mix(in srgb,var(--mut) 16%,transparent);color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
-.phead{display:none}@media print{header,.demo,.noprint,#drawer,#toast{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid}@page{margin:10mm 0}@page:first{margin-top:0}html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}main.wrap{max-width:none;padding:0 14mm 12mm}.phead{display:flex!important;align-items:center;gap:18px;background:#ffd300;color:#000;margin:0 -14mm 8mm;padding:6mm 14mm}.phead img{max-height:64px;max-width:240px}}
+.phead{display:none}@media print{@page{margin:10mm 0}@page:first{margin-top:0}html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}header,.demo,.noprint,#drawer,#toast{display:none!important}body{background:#fff;color:#000}main.wrap{max-width:none;padding:0 14mm 12mm}.card{break-inside:avoid}.phead{display:flex!important;align-items:center;gap:18px;background:#ffd300;color:#000;margin:0 -14mm 8mm;padding:6mm 14mm}.phead img{max-height:64px;max-width:240px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -36,24 +37,21 @@ input,select,textarea{background:var(--card);border:1.5px solid var(--line);bord
 <style>
 header{background:var(--acc);color:#1a1a1a}
 header .top{display:flex;align-items:center;gap:14px;padding-block:14px}
-header .logo{height:44px;width:auto;flex:none}header b{border-left:2px solid rgba(0,0,0,.25);padding-left:14px}@media(max-width:480px){header .logo{height:34px}header b{font-size:16px!important;padding-left:10px}}
-header b{font-size:19px;font-weight:800}
+header .logo{height:44px;width:auto;flex:none}
+header b{font-size:19px;font-weight:800;border-left:2px solid rgba(0,0,0,.25);padding-left:14px}
+@media(max-width:480px){header .logo{height:34px}header b{font-size:16px;padding-left:10px}}
 header .who{margin-left:auto;font-size:14px;text-align:right;line-height:1.2}
 header .who button{background:transparent;color:#1a1a1a;border:1.5px solid rgba(0,0,0,.35);margin-left:8px}
-header nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
+header nav{display:flex;gap:4px;overflow-x:auto}
 header nav a{flex:none;color:#1a1a1a;text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:600;white-space:nowrap;opacity:.75}
 header nav a.on{background:var(--bg);color:var(--ink);opacity:1}
 .demo{background:var(--sea);font-size:13px;padding:6px 0}
 </style>
 <header>
-  <div class="wrap top">
-    <img class="logo" src="logo.jpg" alt="Prosegur Security">
-    <b>Control de cajeros</b>
-    <div class="who" id="who"></div>
-  </div>
+  <div class="wrap top"><img class="logo" src="logo.jpg" alt="Prosegur Security"><b>Control de cajeros</b><div class="who" id="who"></div></div>
   <div class="wrap"><nav id="nav"></nav></div>
 </header>
-<div class="demo noprint"><div class="wrap">Prototipo con datos de ejemplo guardados en este navegador. Los usuarios y la base de datos compartida llegan al conectar Supabase.</div></div>
+<div class="demo noprint"><div class="wrap">Prototipo: catálogo de materiales y kits reales; cajeros, stock y movimientos de ejemplo guardados en este navegador.</div></div>
 
 <style>
 main{padding-block:26px 60px}
@@ -65,9 +63,8 @@ main{padding-block:26px 60px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-bottom:16px}
 .card h2{margin-bottom:4px}.card .sub{margin:0 0 14px}
 .hb{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) auto;gap:8px 12px;align-items:center;margin-bottom:9px;font-size:14px}
-.track{height:20px;background:color-mix(in srgb,var(--mut) 14%,transparent);border-radius:4px;position:relative;display:flex;overflow:visible}
+.track{height:20px;background:color-mix(in srgb,var(--mut) 14%,transparent);border-radius:4px;position:relative;display:flex}
 .track i{display:block;height:100%}
-.track .pp{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--hot);border-radius:2px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
 .svgc{width:100%;height:230px;display:block}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
@@ -76,18 +73,19 @@ main{padding-block:26px 60px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--ink);font-weight:400;width:100%}
 .it:hover{border-color:var(--ink)}
 .prog{height:6px;border-radius:3px;background:color-mix(in srgb,var(--mut) 18%,transparent);grid-column:1/-1;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok)}
+.pick{max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;padding:4px 10px}.pick label{display:flex;gap:10px;align-items:center;padding:6px 0;color:var(--ink);font-size:15px;border-bottom:1px solid var(--line)}
 </style>
 <main class="wrap" id="view"></main>
 
 <style>
-#drawer{position:fixed;inset:0;background:rgba(10,20,26,.45);display:none;z-index:20}
+#drawer{position:fixed;inset:0;background:rgba(10,10,10,.45);display:none;z-index:20}
 #drawer.on{display:block}
 #drawer .pane{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:var(--bg);overflow-y:auto;padding:20px 18px 40px;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
 .el{border-bottom:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
 .el .row button{flex:none}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;display:none;z-index:30;max-width:92vw}
 .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}.subtabs button{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.subtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
 label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .login{max-width:520px;margin:30px auto;display:grid;gap:10px}
 .login button{text-align:left;display:flex;justify-content:space-between;gap:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:14px 16px}
@@ -98,6 +96,7 @@ label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 
 <script>
 {
+const CAT={"tipos": ["TTW / Lobby / 662x", "Minicabina / Cabina 80", "Cabina Alarmar Leosat", "Sin sísmico Siemens", "Arcón con soporte", "Arcón sin soporte", "Cajero reubicado"], "mats": [{"id": "M02", "clientes": ["CARDTRONICS"], "codigo": "3401-000740/3402-000226", "nombre": "Central de Intrusión", "desc": "Ajax White Intrusion HUB HYBRID 4G +antena+instalacion cenector", "dist": "VISIOTECH", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M03", "clientes": ["CARDTRONICS"], "codigo": "3411-000407", "nombre": "Módulo Central", "desc": "Ajax module with 4 relays (SI PONEMOS SISMICO AJAX NO SE UTILIZA )", "dist": "VISIOTECH", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M04", "clientes": ["CARDTRONICS"], "codigo": "3402-000137/3402-000253", "nombre": "Transmitter", "desc": "Ajax Transmitter 2 zones/inputs with 3EOL Fibra( SOLO PONDRIAMOS UNA UNIDAD CON SISMICO Y MAGNETICOS AJAX)", "dist": "VISIOTECH", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M05", "clientes": ["CARDTRONICS"], "codigo": "3450-000037", "nombre": "Antena Central", "desc": "Ajax antenna for LTE (2G/3G/4G), Jeweller and Wings comunication", "dist": "VISIOTECH", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M06", "clientes": ["CARDTRONICS"], "codigo": "3411-000034", "nombre": "Detector Lunar", "desc": "DETECTOR DT LUNAR 4M ALTURA. ANTIMASKING, Ø12M, GRADO 3, ACT GREEN LINE", "dist": "CASMAR", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M07", "clientes": ["CARDTRONICS"], "codigo": "3405-000352", "nombre": "Sismico", "desc": "Sismico Protect G3 Fibra (AJAX)", "dist": "VISIOTECH", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M08", "clientes": ["CARDTRONICS"], "codigo": "3405-000353", "nombre": "Magnético", "desc": "Magnetico de AJAX", "dist": "VISIOTECH", "ud": 2, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M09", "clientes": ["CARDTRONICS"], "codigo": "3361-000899/3355-002060", "nombre": "Grabador", "desc": "Grabador hikvision 4 canales", "dist": "VISIOTECH", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M10", "clientes": ["CARDTRONICS"], "codigo": "2960-000204/2960-000087", "nombre": "Disco duro", "desc": "WD10PURZ WD@HDD PURPLE 1TB 3.5 SATA 6GBS 64MB (REF. WD10PURZ)", "dist": "VISIOTECH", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M11", "clientes": ["CARDTRONICS"], "codigo": "3365-001168/3365-000554", "nombre": "Minidomo Hikvision (Cámara 180ª)", "desc": "DS-2CE56C0T-IRMMF HIKVISION @ MINIDOMO ANALÓGICO 2MP 2,8MM (No lleva alimentador adicional)", "dist": "VISIOTECH", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M12", "clientes": ["CARDTRONICS"], "codigo": "3352-000693", "nombre": "pinhole (la instala NCR)", "desc": "MC302-F4N1 VISIOTECH @ MINICAMERA 4IN1 3.7MM 1080P PRO", "dist": "NCR", "ud": 0, "pres": "", "min": 10, "max": 20, "noPedir": false}, {"id": "M13", "clientes": ["CARDTRONICS"], "codigo": "3352-001424", "nombre": "Pinhole", "desc": "MC302-F4N1 SAFIRE @ MINICAMERA 4N1 1080P 0.1 LUX PRO", "dist": "CASMAR", "ud": 1, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M14", "clientes": ["CARDTRONICS"], "codigo": "2402-000213", "nombre": "Conectores BNC", "desc": "Conector BNC COBNC559G", "dist": "AMPHENOL", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M15", "clientes": ["CARDTRONICS"], "codigo": "2402-000044", "nombre": "Conectores BNC", "desc": "CONECTORES RG174", "dist": "AMPHENOL", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M16", "clientes": ["CARDTRONICS"], "codigo": "3005-000567", "nombre": "Swich (CDSITE-FINAL DE CARRERA)", "desc": "Switch Roldana", "dist": "ANPASA", "ud": 1, "pres": "", "min": 30, "max": 60, "noPedir": false}, {"id": "M17", "clientes": ["CARDTRONICS"], "codigo": "3750-001699", "nombre": "Resistencias", "desc": "Resistencias M06W-1K", "dist": "ROYALOHM", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M18", "clientes": ["CARDTRONICS"], "codigo": "2400-000600", "nombre": "Cable 4 hilos (4x0,22)", "desc": "CABLE APANTALLADO 4X0,22 MM2. LZHZ Z10Z1-K CPR CCA 4 hilos", "dist": "CONDENERG", "ud": null, "pres": "Rollo 100mm", "min": null, "max": null, "noPedir": false}, {"id": "M19", "clientes": ["CARDTRONICS"], "codigo": "2400-002005", "nombre": "Cable mixto combinado", "desc": "002-1301200 ESLA @ COMBINADO MINI COAX+ALIMENTACION LSH0 (AS) BLANCO", "dist": "ESLA", "ud": null, "pres": "Rollo 100mm", "min": null, "max": null, "noPedir": false}, {"id": "M20", "clientes": ["CARDTRONICS"], "codigo": "2400-000224", "nombre": "Cable 6 hilos (4+2)", "desc": "CABLE ROLLO AFLEXCOM 2+4 LSZH Z1OZ1-K ROLLO-100M CPR: CCA", "dist": "CONDENERG", "ud": null, "pres": "Rollo 100mm", "min": null, "max": null, "noPedir": false}, {"id": "M21", "clientes": ["CARDTRONICS"], "codigo": "2400-000040", "nombre": "Cable UTP", "desc": "CABLE DE DATOS DK6000 U/UTP CAT 6 DCA LSFH 24AWG (305m)", "dist": "TELEVES", "ud": null, "pres": "Rollo 305mm", "min": null, "max": null, "noPedir": false}, {"id": "M22", "clientes": ["CARDTRONICS"], "codigo": "3004-000020", "nombre": "RJ45", "desc": "RJ45", "dist": "", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M23", "clientes": ["CARDTRONICS"], "codigo": "2400-000603", "nombre": "Cable 3X2,5 (alimentación)", "desc": "CABLE/NEXANS @ CABLE 3X2,5 MM2 RZ1-K", "dist": "CONDENERG", "ud": null, "pres": "Rollo 100mm", "min": null, "max": null, "noPedir": false}, {"id": "M24", "clientes": ["CARDTRONICS"], "codigo": "2452-000034", "nombre": "Tubo corrugado 20", "desc": "TUBO PVC LHC M-20 (CORRUGADO FORRO 20)", "dist": "ODI-BAKAR", "ud": null, "pres": "Rollo 100mm", "min": null, "max": null, "noPedir": false}, {"id": "M25", "clientes": ["CARDTRONICS"], "codigo": "2400-000227", "nombre": "Cable RG59", "desc": "ERG59LHCECA CONDENERG @ ROLLO COAXIAL RG59 B/U LSZH CC ROLLO-100M CPR: ECA (PEDIR MULTIPLOS DE 100 METROS)", "dist": "CONDENERG", "ud": null, "pres": "Rollo 100mm", "min": null, "max": null, "noPedir": false}, {"id": "M26", "clientes": ["CARDTRONICS"], "codigo": "2403-000119", "nombre": "Clemas de 10mm", "desc": "CLEMA REGLETA CONEXION 10MM NEGRA", "dist": "MADRIFERR", "ud": null, "pres": "Tiras 10 unidades", "min": null, "max": null, "noPedir": false}, {"id": "M27", "clientes": ["CARDTRONICS", "EAC", "REVOLUT"], "codigo": "2403-000120", "nombre": "Clemas de 16 mm", "desc": "CLEMA REGLETA CONEXION 16 MM NEGRA", "dist": "MADRIFERR", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M28", "clientes": ["CARDTRONICS"], "codigo": "2403-000116", "nombre": "Bridas blanca mediana", "desc": "BRIDAS MEDIANA", "dist": "UNEX", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M29", "clientes": ["CARDTRONICS"], "codigo": "2403-000012", "nombre": "Bridas blanca grande", "desc": "BRIDAS GRANDES", "dist": "INTERFLEX", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M30", "clientes": ["CARDTRONICS", "EAC", "REVOLUT"], "codigo": "2403-000012", "nombre": "Bridas negra mediana", "desc": "BRIDAS MEDIANA", "dist": "", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M31", "clientes": ["CARDTRONICS", "EAC", "REVOLUT"], "codigo": "2450-000061", "nombre": "Grapa Brida", "desc": "GRAPA BRIDA", "dist": "HILTI", "ud": null, "pres": "50 paquetes", "min": null, "max": null, "noPedir": false}, {"id": "M32", "clientes": ["CARDTRONICS", "EAC", "REVOLUT"], "codigo": "2101-000416", "nombre": "Sorpote Brida (Seta)", "desc": "ADHESIVO 4,8MM (SETA)", "dist": "WURTH", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M33", "clientes": ["CARDTRONICS", "EAC", "REVOLUT"], "codigo": "2101-000415", "nombre": "Sorpote Brida (Seta)", "desc": "ADHESIVO 3,6 MM (SETA)", "dist": "WURTH", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M34", "clientes": ["CARDTRONICS"], "codigo": "2101-000083", "nombre": "Cinta aislante Blanca", "desc": "CINTA AISLANTE 20X19 BLANCA", "dist": "PLYMOUTH", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M35", "clientes": ["CARDTRONICS"], "codigo": "2101-000084", "nombre": "Cinta aislante Negra", "desc": "CINTA AISLANTE 20X19 NEGRA", "dist": "PLYMOUTH", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M36", "clientes": ["CARDTRONICS"], "codigo": "2101-000414", "nombre": "Cinta doble", "desc": "CINTA DOBLE FAZ 19MMX25M", "dist": "WURTH", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M37", "clientes": ["CARDTRONICS"], "codigo": "2101-001269", "nombre": "Cinta CIPE", "desc": "CIPE1708 INDEX @ CINTA PERFORADA 17X0.8X10 M CI-PE", "dist": "MADRIFER", "ud": null, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M38", "clientes": ["CARDTRONICS"], "codigo": "2403-000114", "nombre": "TACO PRESION (TACO BRIDA)", "desc": "TACO PRESION (TACO BRIDA)", "dist": "UNEX", "ud": null, "pres": "100 UDS", "min": null, "max": null, "noPedir": false}, {"id": "M39", "clientes": ["CARDTRONICS", "EAC", "REVOLUT"], "codigo": "2501-000370", "nombre": "Regleta", "desc": "Regleta", "dist": "ANPASA", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M40", "clientes": ["CARDTRONICS", "EAC", "REVOLUT"], "codigo": "2400-001090", "nombre": "Latiguillo", "desc": "Latiguillo UTP", "dist": "ANPASA", "ud": 2, "pres": "", "min": 100, "max": 200, "noPedir": false}, {"id": "M41", "clientes": ["CARDTRONICS", "EAC", "REVOLUT"], "codigo": "2452-000135", "nombre": "Cable ducha", "desc": "M-1184 KLESCO @ ROLLO TUBO DIAM.13/10MM.LARGO 10M.NIQUELADO CABLE DUCHA", "dist": "KLESCO", "ud": null, "pres": "100 mm", "min": null, "max": null, "noPedir": false}, {"id": "M42", "clientes": ["EAC"], "codigo": "3401-000342/ 3401-002154", "nombre": "Central de Intrusión", "desc": "SPC5330.320-L1 VANDERBILT @ CENTRAL DE ALARMAS 8-128 ZONAS CON COMUNICADOR IP-G3", "dist": "CASMAR", "ud": 1, "pres": "", "min": 4, "max": 10, "noPedir": false}, {"id": "M43", "clientes": ["EAC"], "codigo": "3403-000094", "nombre": "Teclado", "desc": "SPCK420.100 VANDERBILT @ TECLADO ALFANUMÉRICO DE LCD PARA CENTRALES SPC. CERTIFICADO EN50131 GRADO 3. PANTALLA RETROILUMINADA EN COLOR AZUL DE 2X16 CARACTERES. TEXTOS EN 8 IDIOMAS, SELECCIONABLES POR USUARIO. NAVEGACIÓN POR M", "dist": "CASMAR", "ud": 1, "pres": "", "min": 5, "max": 10, "noPedir": false}, {"id": "M44", "clientes": ["EAC"], "codigo": "3410-000166", "nombre": "GPRS", "desc": "SPCN320.000 VANDERBILT @ SPCN320.000 GSM MODULE INCL. ANTENNA", "dist": "CASMAR", "ud": 1, "pres": "", "min": null, "max": null, "noPedir": true}, {"id": "M45", "clientes": ["EAC"], "codigo": "3419-000467", "nombre": "GPRS 4G", "desc": "SPCN342.000 ACRE @ TRANSMISOR 4G PARA CENTRALES SPC", "dist": "CASMAR", "ud": 1, "pres": "", "min": 5, "max": 10, "noPedir": false}, {"id": "M46", "clientes": ["EAC"], "codigo": "3419-000190", "nombre": "Antena Central", "desc": "RCATAA4G011 TELDAT @ 4G ANTENNA OUTD. ROOF MIMO(3M)", "dist": "TELDAT", "ud": 1, "pres": "", "min": 5, "max": 10, "noPedir": false}, {"id": "M47", "clientes": ["EAC"], "codigo": "3361-000678", "nombre": "Grabador", "desc": "XRN-420S HANWHA @ VIDEOGRABADOR DE RED MARCA HANWHA 4CH 8MP SWITCH POE.. H.265/H.264/MJPEG, 50MBPS. ARB (AUTOMATIC RECOVERY BACKUP) & FAILOVER (N+1), HASTA 1 SATA HDD (6TB MAX), HDMI,VGA,, SUNAPI, ONVIF, FÁCIL CONFIGURACIÓN (P2P), OPORTA BÚ", "dist": "ANIXTER", "ud": 1, "pres": "", "min": 3, "max": 6, "noPedir": false}, {"id": "M48", "clientes": ["EAC"], "codigo": "76", "nombre": "Disco duro", "desc": "WD23PURZ WESTERN DIGITAL @ HDD PURPLE 2TB 3.5\" SATA3 6GBS 64MB 5400RPM", "dist": "CASMAR", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M49", "clientes": ["EAC"], "codigo": "2960-000363", "nombre": "Disco duro", "desc": "WD43PURZ WESTERN DIGITAL @ DISCO DURO HD4TB - CAPACIDAD 4 TB - INTERFAZ SATA 6 GB/S", "dist": "", "ud": 1, "pres": "", "min": null, "max": null, "noPedir": false}, {"id": "M50", "clientes": ["EAC"], "codigo": "3413-000068", "nombre": "Cerámica de test", "desc": "GMXS1 VANDERBILT @ CERÁMICA TEST REMOTO DE SÍSMICOS GM730", "dist": "CASMAR", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M51", "clientes": ["EAC"], "codigo": "3405-000004", "nombre": "Magnético", "desc": "SC570/WH/G3/EN CQR @ CONTACTO MAGNÉTICO - PARADOX - 7752", "dist": "EET PORTUGAL", "ud": 2, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M52", "clientes": ["EAC"], "codigo": "3364-000058", "nombre": "Minidomo", "desc": "QNV-6082R1 HANWHA @ MINIDOMO IP ANTIVANDAL MARCA WISENET (HANWHA), CCD 1/2.8'' CMOS, RESOLUCIÓN 1920X1080 (2 MP), H.265 / H264 / MJPEG. LENTE VARIFOCAL MOTORIZADA 3.2-10MM (3.1X). ALIMENTACIÓN DE ENTRADA POE/12V CC. 30FPS@2MP, WDR (120DB),", "dist": "ANIXTER", "ud": 1, "pres": "", "min": 5, "max": 10, "noPedir": false}, {"id": "M53", "clientes": ["EAC"], "codigo": "3351-000083", "nombre": "Pinhole", "desc": "02858-001 AXIS @ 02858-001 AXIS @ P1265 MK II MODULAR PINHOLE CAMERA, HDTV 1080P 91° FIELD OF VIEW. H.264 H.265", "dist": "ANIXTER", "ud": 1, "pres": "", "min": 10, "max": 20, "noPedir": false}, {"id": "M54", "clientes": ["EAC"], "codigo": "3405-000345", "nombre": "Magnético", "desc": "DC148 UTC@CONTACTO CON 2M DE CABLE, EN50131 GRADO 3, NF - BLANCO, HUECO PUERTAS NO METÁLICAS 17 MM Y PUERTAS METÁLICAS 12 MM ( TOLERANCIA +/- 3 MM), 54 X 13 X 12.5 MM", "dist": "CARRIER", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M55", "clientes": ["REVOLUT"], "codigo": "3364-000116", "nombre": "domo IP Hikvision de 4mpx DS-2CE56C0T-IRMMF HIKVISION @ MINIDOMO 1MP 2", "desc": "domo IP Hikvision de 4mpx DS-2CE56C0T-IRMMF HIKVISION @ MINIDOMO 1MP 2,8MM (Hasta recibir los minidomos negros)", "dist": "HIKVISION", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M56", "clientes": ["REVOLUT"], "codigo": "3005-000583", "nombre": "POE SPLIT 000-583", "desc": "POE SPLIT 000-583", "dist": "PTE", "ud": 1, "pres": "", "min": null, "max": null, "noPedir": true}, {"id": "M57", "clientes": ["REVOLUT"], "codigo": "3364-000142", "nombre": "DS-2CD2523G2-I(2.8mm)(D) NEGRA", "desc": "DS-2CD2523G2-I(2.8mm)(D) NEGRA", "dist": "HIKVISION", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M58", "clientes": ["REVOLUT"], "codigo": "3355-000303", "nombre": "DS-1280ZJ-DM46(BLACK)", "desc": "DS-1280ZJ-DM46(BLACK)", "dist": "HIKVISION", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M59", "clientes": ["REVOLUT"], "codigo": "3361-000948", "nombre": "Grabador 4 canales Poe Hikvision", "desc": "Grabador 4 canales Poe Hikvision", "dist": "HIKVISION", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M60", "clientes": ["REVOLUT"], "codigo": "3402-000137", "nombre": "FIBRA-TRANSMITTER", "desc": "FIBRA-TRANSMITTER", "dist": "AJAX", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M61", "clientes": ["REVOLUT"], "codigo": "3401-000740", "nombre": "FIBRA-HUBHYBRID_x0002_4G-W", "desc": "FIBRA-HUBHYBRID_x0002_4G-W", "dist": "AJAX", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M62", "clientes": ["REVOLUT"], "codigo": "3450-000037", "nombre": "Ajax antenna for LTE (2G/3G/4G), Jeweller and Wings comunication", "desc": "Ajax antenna for LTE (2G/3G/4G), Jeweller and Wings comunication", "dist": "AJAX", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M63", "clientes": ["REVOLUT"], "codigo": "2960-000006", "nombre": "WD10PURZ WD", "desc": "WD10PURZ WD", "dist": "WD", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M64", "clientes": ["REVOLUT"], "codigo": "3403-000214", "nombre": "KEYPAD FIBRA", "desc": "KEYPAD FIBRA", "dist": "AJAX", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M65", "clientes": ["REVOLUT"], "codigo": "3405-000345", "nombre": "DC148 UTC@CONTACTO CON 2M DE CABLE, EN50131 GRADO 3, NF - BLANCO, HUEC", "desc": "DC148 UTC@CONTACTO CON 2M DE CABLE, EN50131 GRADO 3, NF - BLANCO, HUECO PUERTAS NO METÁLICAS 17 MM Y PUERTAS METÁLICAS 12 MM ( TOLERANCIA +/- 3 MM), 54 X 13 X 12.5 MM", "dist": "CARRIER", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M66", "clientes": ["REVOLUT"], "codigo": "3405-000352", "nombre": "Sismico Protect G3 Fibra (AJAX)", "desc": "Sismico Protect G3 Fibra (AJAX)", "dist": "AJAX", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M67", "clientes": ["REVOLUT"], "codigo": "3405-000391", "nombre": "DoorProtect Plus Fibra Negro", "desc": "DoorProtect Plus Fibra Negro", "dist": "AJAX", "ud": 2, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M68", "clientes": ["REVOLUT"], "codigo": "3405-000433", "nombre": "Magnetico de AJAX Plus Fibra Negro", "desc": "Magnetico de AJAX Plus Fibra Negro", "dist": "VISIOTECH", "ud": 2, "pres": "", "min": 20, "max": 40, "noPedir": false}, {"id": "M69", "clientes": ["REVOLUT"], "codigo": "3411-000470", "nombre": "MOTION PROTECTPLUS-FIBRA-B", "desc": "MOTION PROTECTPLUS-FIBRA-B", "dist": "AJAX", "ud": 1, "pres": "", "min": 20, "max": 40, "noPedir": false}], "kits": {"CARDTRONICS|0": [["M02", 1], ["M03", 1], ["M04", 2], ["M05", 1], ["M06", 1], ["M08", 2], ["M09", 1], ["M10", 1], ["M11", 1], ["M16", 1], ["M39", 1]], "CARDTRONICS|1": [["M02", 1], ["M03", 1], ["M04", 2], ["M05", 1], ["M06", 1], ["M08", 2], ["M09", 1], ["M10", 1], ["M11", 1], ["M16", 1], ["M39", 1]], "CARDTRONICS|2": [["M02", 1], ["M03", 1], ["M04", 2], ["M05", 1], ["M06", 1], ["M08", 2], ["M09", 1], ["M10", 1], ["M11", 1], ["M13", 1], ["M16", 1], ["M39", 1]], "CARDTRONICS|3": [["M02", 1], ["M03", 1], ["M04", 1], ["M05", 1], ["M06", 1], ["M07", 1], ["M08", 2], ["M09", 1], ["M10", 1], ["M11", 1], ["M16", 1], ["M39", 1]], "EAC|0": [["M39", 1], ["M50", 1]], "REVOLUT|0": [["M39", 1]], "EAC|1": [["M39", 1], ["M50", 1]], "REVOLUT|1": [["M39", 1]], "EAC|2": [["M39", 1], ["M50", 1]], "REVOLUT|2": [["M39", 1]], "EAC|3": [["M39", 1]], "REVOLUT|3": [["M39", 1]], "CARDTRONICS|4": [["M39", 1]], "EAC|4": [["M39", 1], ["M42", 1], ["M43", 1], ["M45", 1], ["M47", 1], ["M49", 1], ["M50", 1], ["M51", 2], ["M53", 2], ["M54", 1]], "REVOLUT|4": [["M39", 1]], "CARDTRONICS|5": [["M39", 1]], "EAC|5": [["M39", 1], ["M42", 1], ["M43", 1], ["M45", 1], ["M47", 1], ["M49", 1], ["M50", 1], ["M51", 2], ["M52", 1], ["M53", 1], ["M54", 1]], "REVOLUT|5": [["M39", 1]]}, "motivos": {"CAMARA 180": ["CAJERO EXTERIOR / SOLICITUD DE CLIENTE"], "BACULO": ["CAJERO EXTERIOR / SOLICITUD DE CLIENTE"], "MATERIALES VARIOS": ["FUERA DE GARANTIA", "ZONA NO DISPONE DE MATERIAL", "GARANTIA TIPSA (2 AÑOS DESDE FECHA INSTALACION TIPSA)", "CAJERO REUBICADO FUERA DE GARANTIA", "FUERA DE CONTRATO (VANDALISMO, TRANSPORTE)"]}};
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -115,144 +114,149 @@ const fdl=s=>pd(s).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
 const n1=x=>(Math.round(x*10)/10).toLocaleString('es-ES');
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3200)}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3400)}
+const TSOL={MV:'Materiales varios',C180:'Cámaras 180',BAC:'Báculos'};
+const MOTKEY={MV:'MATERIALES VARIOS',C180:'CAMARA 180',BAC:'BACULO'};
 
-/* ---------- datos de ejemplo ---------- */
+/* ---------- datos ---------- */
 function genDemo(){
-  const r=rng(11),pick=a=>a[Math.floor(r()*a.length)],ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+  const r=rng(23),pick=a=>a[Math.floor(r()*a.length)],ri=(a,b)=>a+Math.floor(r()*(b-a+1));
   const T=today(),M=monday(T);
-  const entidades=[{id:'E1',nombre:'Banco Norte',pre:'BN'},{id:'E2',nombre:'Caja Centro',pre:'CC'},{id:'E3',nombre:'Banco Atlántico',pre:'BA'},{id:'E4',nombre:'Caja Rural Sur',pre:'CR'}];
-  const tipos=[{id:'T1',nombre:'Fachada'},{id:'T2',nombre:'Vestíbulo'},{id:'T3',nombre:'Desplazado'}];
-  const elementos=[['P01','SIS-200','Sensor sísmico'],['P02','MAG-10','Contacto magnético de puerta'],['P03','GAS-AX','Detector antiexplosión de gas'],['P04','CAM-IP4','Cámara IP 4 MP'],['P05','NVR-8','Grabador NVR 8 canales'],['P06','SIR-IN','Sirena interior'],['P07','ASK-3','Módulo anti-skimming'],['P08','CEN-16','Central de alarma'],['P09','TER-90','Detector térmico de corte'],['P10','ANC-PL','Placa de anclaje antiarranque']].map(([id,codigo,nombre])=>({id,codigo,nombre,min:null}));
-  const kits=[];
-  for(const e of entidades)for(const t of tipos){
-    const it=[{el:'P01',qty:1},{el:'P02',qty:t.id==='T1'?1:2},{el:'P04',qty:ri(1,2)},{el:'P08',qty:1}];
-    const ex=[['P03',.6],['P05',.5],['P06',.7],['P07',t.id==='T1'?.95:.5],['P09',.4],['P10',t.id==='T3'?.85:.3]];
-    for(const[el,p]of ex)if(r()<p)it.push({el,qty:1});
-    it.sort((a,b)=>a.el.localeCompare(b.el));kits.push({id:e.id+'-'+t.id,entidad:e.id,tipo:t.id,items:it});
-  }
-  const usuarios=[{id:'u1',nombre:'Álvaro Sánchez',email:'',rol:'admin'},{id:'u2',nombre:'Marta Gil',email:'',rol:'cliente',entidad:'E1'},{id:'u3',nombre:'Jorge Ruiz',email:'',rol:'cliente',entidad:'E2'},{id:'u4',nombre:'Lucía Pardo',email:'',rol:'cliente',entidad:'E3'},{id:'u5',nombre:'Pedro Vidal',email:'',rol:'cliente',entidad:'E4'},{id:'u6',nombre:'Carlos Moreno',email:'',rol:'tecnico'},{id:'u7',nombre:'Iván Herrera',email:'',rol:'tecnico'}];
-  const tecs=['Carlos Moreno','Iván Herrera'],cliOf=()=>tecs[Math.floor(r()*2)];
-  const locs=['Madrid','Alcalá de Henares','Getafe','Móstoles','Toledo','Talavera de la Reina','Guadalajara','Cuenca','Ciudad Real','Albacete','Badajoz','Cáceres','Mérida','Las Palmas de G.C.','Santa Cruz de Tenerife'];
+  const clientes=[{id:'CARDTRONICS',nombre:'Cardtronics'},{id:'EAC',nombre:'EAC'},{id:'REVOLUT',nombre:'Revolut'},{id:'CHANGE',nombre:'Change Group'},{id:'ORUS',nombre:'ORUS'}].map(c=>({...c,nif:'',codigo:'',contrato:'',proyecto:''}));
+  const tipos=CAT.tipos.map((n,i)=>({id:'T'+i,nombre:n}));
+  const materiales=CAT.mats.map(m=>({...m}));
+  const kits=Object.entries(CAT.kits).map(([k,v])=>{const[c,t]=k.split('|');return{cliente:c,tipo:'T'+t,items:v.map(([m,q])=>({m,qty:q}))}}).filter(k=>k.items.length>1);
+  const motivos={MV:[...CAT.motivos['MATERIALES VARIOS']],C180:[...CAT.motivos['CAMARA 180']],BAC:[...CAT.motivos['BACULO']]};
+  const usuarios=[{id:'u1',nombre:'Álvaro Sánchez',email:'',rol:'admin'},{id:'u2',nombre:'Carlos Moreno',email:'',rol:'tecnico'},{id:'u3',nombre:'Iván Herrera',email:'',rol:'tecnico'},{id:'u4',nombre:'Usuario Cardtronics',email:'',rol:'cliente',cliente:'CARDTRONICS'},{id:'u5',nombre:'Usuario EAC',email:'',rol:'cliente',cliente:'EAC'}];
+  const tecs=['Carlos Moreno','Iván Herrera'];
+  const locs=['Madrid','Alcalá de Henares','Getafe','Móstoles','Toledo','Talavera de la Reina','Guadalajara','Ciudad Real','Badajoz','Cáceres','Mérida','Las Palmas de G.C.','Santa Cruz de Tenerife'];
   const calles=['C/ Mayor','Av. de la Constitución','C/ Real','Plaza de España','C/ Toledo','Av. de Portugal','C/ San Juan','Paseo de la Estación','C/ Alcalá','Av. Juan Carlos I','C/ del Carmen','Ronda Sur'];
+  const kitOf0=(c,t)=>kits.find(k=>k.cliente===c&&k.tipo===t);
   const cajeros=[],used=new Set();
-  for(let i=0;i<230;i++){
-    const e=pick(entidades),t=r()<.5?tipos[0]:r()<.6?tipos[1]:tipos[2];
-    let cod;do{cod=e.pre+'-'+ri(1000,9999)}while(used.has(cod));used.add(cod);
-    const k=kits.find(x=>x.entidad===e.id&&x.tipo===t.id);
-    cajeros.push({id:'C'+i,codigo:cod,entidad:e.id,tipo:t.id,direccion:pick(calles)+', '+ri(1,140),localidad:pick(locs),alta:addDays(M,-ri(85,110)),elems:k.items.map(x=>({el:x.el,qty:x.qty,estado:'pendiente',fecha:null,usuario:null,serie:'',nota:''}))});
+  for(let i=0;i<210;i++){
+    const cl=r()<.72?'CARDTRONICS':'EAC';const opts=kits.filter(k=>k.cliente===cl);const k=pick(opts);
+    let cod;do{cod=(cl==='EAC'?'EAC-':'CT-')+ri(10000,99999)}while(used.has(cod));used.add(cod);
+    cajeros.push({id:'C'+i,codigo:cod,cliente:cl,tipo:k.tipo,direccion:pick(calles)+', '+ri(1,140),localidad:pick(locs),estado:r()<.8?'Nuevo':'Recuperado',alta:addDays(M,-ri(85,110)),envio:null,elems:k.items.map(x=>({m:x.m,qty:x.qty,estado:'pendiente',fecha:null,usuario:null,serie:'',nota:''}))});
   }
-  const movs=[];let idx=0;
-  const inst=(c,el,d)=>{el.estado='instalado';el.fecha=d;el.usuario=cliOf(c.entidad);movs.push({id:uid('m'),f:d,el:el.el,q:-el.qty,t:'salida',ref:c.codigo,u:el.usuario})};
+  const movs=[],envios=[],pedidos=[];let idx=0,nEnv=1,nPed=1;
+  const mkEnvio=(cl,list,f,est)=>{const it={};for(const c of list)for(const e of c.elems)it[e.m]=(it[e.m]||0)+e.qty;
+    const s={id:'E'+String(nEnv++).padStart(3,'0'),fecha:f,tipo:'MV',cliente:cl,cajeros:list.map(c=>c.id),ds:'',estadoCaj:'Nuevo',direccion:'Base Zona Centro (Madrid)',responsable:'Carlos Moreno',motivo:'ZONA NO DISPONE DE MATERIAL',items:Object.entries(it).map(([m,qty])=>({m,qty})),estado:est,fechaEnvio:est==='enviada'?f:null,usuario:'Álvaro Sánchez'};
+    envios.push(s);list.forEach(c=>c.envio=s.id);if(est==='enviada')for(const x of s.items)movs.push({id:uid('m'),f,cli:cl,m:x.m,q:-x.qty,t:'salida',ref:s.id,u:'Almacén'});return s};
+  const inst=(c,d)=>c.elems.forEach(e=>{e.estado='instalado';e.fecha=d;e.usuario=pick(tecs)});
   const days=w=>[0,1,2,3,4].map(k=>addDays(w,k));
-  for(let w=11;w>=1;w--){const ws=addDays(M,-7*w),n=ri(14,18);for(let k=0;k<n;k++){const c=cajeros[idx++],d=pick(days(ws));c.elems.forEach(el=>inst(c,el,d))}}
-  const cw=days(M).filter(d=>d<=T);const ncw=Math.round(cw.length*3.2);
-  for(let k=0;k<ncw;k++){const c=cajeros[idx++],d=pick(cw);c.elems.forEach(el=>inst(c,el,d))}
-  const notas=['Sin acceso al cuarto técnico','Falta toma de corriente','Cliente pide cambiar ubicación'];
-  for(let k=0;k<14;k++){const c=cajeros[idx++];const m=ri(1,c.elems.length-1);c.elems.slice(0,m).forEach(el=>inst(c,el,addWd(T,-ri(0,4))));if(k<3){const x=c.elems[m];x.estado='incidencia';x.fecha=addWd(T,-ri(0,3));x.usuario=cliOf(c.entidad);x.nota=notas[k]}}
-  const sal={};for(const m of movs)sal[m.el]=(sal[m.el]||0)-m.q;
-  const wk=el=>(sal[el]||0)/12;
-  const solicitudes=[],ent={};
-  for(let w=11;w>=1;w--){
-    const f=addDays(M,-7*w),fr=addWd(f,ri(2,3));
-    const items=elementos.map(e=>({el:e.id,qty:Math.max(0,Math.round(wk(e.id)*(.85+r()*.3)))})).filter(x=>x.qty>0);
-    solicitudes.push({id:'S'+(100+12-w),fecha:f,estado:'recibida',fechaPedida:addWd(f,1),fechaRecibida:fr,items,usuario:'Álvaro Sánchez'});
-    for(const x of items){ent[x.el]=(ent[x.el]||0)+x.qty;movs.push({id:uid('m'),f:fr,el:x.el,q:x.qty,t:'entrada',ref:'S'+(100+12-w),u:'Almacén'})}
+  for(let w=11;w>=0;w--){
+    const ws=addDays(M,-7*w),cur=w===0,n=cur?ri(8,10):ri(14,18),batch=cajeros.slice(idx,idx+n);idx+=n;
+    for(const cl of['CARDTRONICS','EAC']){const l=batch.filter(c=>c.cliente===cl);if(l.length)mkEnvio(cl,l,addWd(ws,-1),'enviada')}
+    for(const c of batch){if(!cur){inst(c,pick(days(ws)))}}
   }
-  const low={P02:1.4,P03:1.2,P04:1.6,P09:1.1};
-  for(const e of elementos){
-    const day=wk(e.id)/5,target=Math.round(day*(low[e.id]||4+r()*6));
-    const ini=Math.max(0,target+(sal[e.id]||0)-(ent[e.id]||0));
-    movs.push({id:uid('m'),f:addDays(M,-7*12),el:e.id,q:ini,t:'entrada',ref:'Inventario inicial',u:'Almacén'});
+  // semana actual: algunos instalados, otros en curso, incidencias
+  const curB=cajeros.slice(idx-9,idx);const notas=['Sin acceso al cuarto técnico','Falta toma de corriente','Cliente pide cambiar ubicación'];
+  curB.forEach((c,k)=>{if(k<3)inst(c,T);else if(k<7){c.elems.slice(0,ri(1,c.elems.length-1)).forEach(e=>{e.estado='instalado';e.fecha=T;e.usuario=pick(tecs)});if(k<6){const e=c.elems.find(x=>x.estado==='pendiente');e.estado='incidencia';e.fecha=T;e.usuario=pick(tecs);e.nota=notas[k-3]}}});
+  const prep=cajeros.slice(idx,idx+6).filter(c=>c.cliente==='CARDTRONICS');if(prep.length)mkEnvio('CARDTRONICS',prep,T,'preparada');
+  // stock: consumo y reposiciones
+  const sal={};for(const m of movs)if(m.q<0){const k=m.cli+'|'+m.m;sal[k]=(sal[k]||0)-m.q}
+  const ent={};
+  for(const cl of['CARDTRONICS','EAC'])for(let w=11;w>=1;w-=2){
+    const f=addDays(M,-7*w),fr=addWd(f,ri(2,3));const items=[];
+    for(const m of materiales.filter(x=>x.clientes.includes(cl)&&!x.noPedir)){const k=cl+'|'+m.id,wk=(sal[k]||0)/12;if(wk>0)items.push({m:m.id,qty:Math.max(1,Math.round(wk*2*(.85+r()*.3)))})}
+    if(!items.length)continue;const id='P'+String(nPed++).padStart(3,'0');
+    pedidos.push({id,fecha:f,cliente:cl,items,estado:'recibido',pr:'PR-ES0001T-00'+ri(230000,239999),po:'PO-ES0001-00'+ri(220000,229999),ubic:pick(['40-D','32-B','38-E','70 suelo','37-A']),fechaPedido:addWd(f,1),fechaRecibido:fr,usuario:'Álvaro Sánchez'});
+    for(const x of items){const k=cl+'|'+x.m;ent[k]=(ent[k]||0)+x.qty;movs.push({id:uid('m'),f:fr,cli:cl,m:x.m,q:x.qty,t:'entrada',ref:id,u:'Almacén'})}
   }
-  solicitudes.push({id:'S112',fecha:addWd(T,-1),estado:'pedida',fechaPedida:addWd(T,-1),fechaRecibida:null,items:[{el:'P04',qty:Math.round(wk('P04'))}],usuario:'Álvaro Sánchez'});
+  const low=new Set(['CARDTRONICS|M04','CARDTRONICS|M08','EAC|M47','EAC|M53']);
+  for(const cl of['CARDTRONICS','EAC','REVOLUT'])for(const m of materials(cl)){
+    const k=cl+'|'+m.id,wk=(sal[k]||0)/12;let target;
+    if(wk>0)target=low.has(k)?Math.round((m.min||wk)*.6):Math.round(Math.max(m.min||0,wk*2)*(1+r()*.8));else target=m.min!=null?ri(m.min,m.max||m.min*2):ri(0,25);
+    const ini=Math.max(0,target+(sal[k]||0)-(ent[k]||0));if(ini)movs.push({id:uid('m'),f:addDays(M,-7*12-3),cli:cl,m:m.id,q:ini,t:'entrada',ref:'Inventario inicial',u:'Almacén'});
+  }
+  function materials(cl){return materiales.filter(x=>x.clientes.includes(cl))}
+  pedidos.push({id:'P'+String(nPed++).padStart(3,'0'),fecha:addWd(T,-1),cliente:'CARDTRONICS',items:[{m:'M04',qty:30}],estado:'pedido',pr:'PR-ES0001T-00239120',po:'PO-ES0001-00229871',ubic:'',fechaPedido:addWd(T,-1),fechaRecibido:null,usuario:'Álvaro Sánchez'});
   movs.sort((a,b)=>a.f.localeCompare(b.f));
-  return{v:1,entidades,tipos,elementos,kits,usuarios,cajeros,movs,solicitudes,cfg:{plazo:3,margen:2,cobertura:10,objMin:15,objMax:17,emailAlmacen:'almacen@empresa.es',empresa:'Prosegur Security'}};
+  return{v:2,clientes,tipos,materiales,kits,motivos,usuarios,cajeros,movs,envios,pedidos,cfg:{plazo:3,margen:2,cobertura:10,objMin:15,objMax:17,emailAlmacen:'almacen@empresa.es',direccion:'Base Zona Centro (Madrid)'}};
 }
-
-/* ---------- almacenamiento (se sustituirá por Supabase) ---------- */
-const KEY='controlCajeros_v1';let D=null,U=null;
-function load(){try{const s=localStorage.getItem(KEY);if(s)D=JSON.parse(s)}catch(e){}if(!D)D=genDemo();if(D.cfg.empresa==null){D.cfg.empresa='Prosegur Security';save()}if(!D.usuarios.some(u=>u.rol==='tecnico')){D.usuarios=D.usuarios.filter(u=>u.rol!=='consulta');D.usuarios.push({id:'u6t',nombre:'Carlos Moreno',email:'',rol:'tecnico'},{id:'u7t',nombre:'Iván Herrera',email:'',rol:'tecnico'});save()}try{const u=localStorage.getItem(KEY+'_u');if(u)U=D.usuarios.find(x=>x.id===u)||null}catch(e){}}
+const KEY='controlCajeros_v2';let D=null,U=null;
+function load(){try{const s=localStorage.getItem(KEY);if(s)D=JSON.parse(s)}catch(e){}if(!D||D.v!==2)D=genDemo();try{const u=localStorage.getItem(KEY+'_u');if(u)U=D.usuarios.find(x=>x.id===u)||null}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 function setUser(u){U=u;try{u?localStorage.setItem(KEY+'_u',u.id):localStorage.removeItem(KEY+'_u')}catch(e){}}
 
 /* ---------- cálculos ---------- */
-const E=id=>D.elementos.find(e=>e.id===id)||{nombre:id,codigo:id};
-const ENT=id=>D.entidades.find(e=>e.id===id)||{nombre:id};
-const TIP=id=>D.tipos.find(e=>e.id===id)||{nombre:id};
-const stock=el=>D.movs.reduce((s,m)=>m.el===el?s+m.q:s,0);
-const enCamino=el=>D.solicitudes.filter(s=>s.estado!=='recibida').reduce((s,x)=>s+x.items.filter(i=>i.el===el).reduce((a,i)=>a+i.qty,0),0);
-function consDia(el){const desde=addDays(today(),-28);let q=0;for(const m of D.movs)if(m.el===el&&m.t==='salida'&&m.f>desde)q-=m.q;return q/20}
-function plazoReal(){const rs=D.solicitudes.filter(s=>s.estado==='recibida'&&s.fechaRecibida&&s.fecha>addDays(today(),-120));if(!rs.length)return D.cfg.plazo;return rs.reduce((a,s)=>a+wdBetween(s.fecha,s.fechaRecibida),0)/rs.length}
-function info(el){
-  const e=E(el),st=stock(el),ec=enCamino(el),c=consDia(el),pl=plazoReal();
-  const pp=e.min!=null&&e.min!==''?Number(e.min):Math.ceil(c*(pl+D.cfg.margen));
-  const disp=st+ec,cob=c>0?st/c:Infinity;
-  const estado=st<=0?'agotado':disp<=pp?'bajo':st<=pp?'encamino':'ok';
-  const sug=Math.max(0,Math.ceil(pp+c*D.cfg.cobertura-disp));
-  return{e,st,ec,c,pp,disp,cob,estado,sug,agota:isFinite(cob)?addWd(today(),Math.floor(cob)):null};
+const MAT=id=>D.materiales.find(m=>m.id===id)||{nombre:id,codigo:id,desc:id,clientes:[]};
+const CLI=id=>D.clientes.find(c=>c.id===id)||{nombre:id};
+const TIP=id=>D.tipos.find(t=>t.id===id)||{nombre:id};
+const matsOf=cl=>D.materiales.filter(m=>m.clientes.includes(cl));
+const kitOf=(c,t)=>D.kits.find(k=>k.cliente===c&&k.tipo===t);
+const stock=(cl,m)=>D.movs.reduce((s,x)=>x.cli===cl&&x.m===m?s+x.q:s,0);
+const enCamino=(cl,m)=>D.pedidos.filter(p=>p.cliente===cl&&p.estado!=='recibido').reduce((s,p)=>s+p.items.filter(i=>i.m===m).reduce((a,i)=>a+i.qty,0),0);
+const necesidad=(cl,m)=>D.cajeros.filter(c=>c.cliente===cl&&!c.envio).reduce((s,c)=>s+c.elems.filter(e=>e.m===m).reduce((a,e)=>a+e.qty,0),0);
+function consDia(cl,m){const desde=addDays(today(),-28);let q=0;for(const x of D.movs)if(x.cli===cl&&x.m===m&&x.t==='salida'&&x.f>desde)q-=x.q;return q/20}
+function plazoReal(){const rs=D.pedidos.filter(p=>p.estado==='recibido'&&p.fechaRecibido&&p.fecha>addDays(today(),-120));if(!rs.length)return D.cfg.plazo;return rs.reduce((a,p)=>a+wdBetween(p.fecha,p.fechaRecibido),0)/rs.length}
+function info(cl,mid){
+  const m=MAT(mid),st=stock(cl,mid),ec=enCamino(cl,mid),c=consDia(cl,mid),nec=necesidad(cl,mid),pl=plazoReal();
+  const auto=Math.ceil(c*(pl+D.cfg.margen));const pp=m.min!=null?m.min:auto;const disp=st+ec,saldo=disp-nec,cob=c>0?st/c:Infinity;
+  let estado='ok';if(m.noPedir)estado='nopedir';else if(st<=0&&(nec>0||c>0||m.min))estado='agotado';else if(disp<=pp||saldo<0)estado='bajo';else if(st<=pp)estado='encamino';
+  const obj=m.max!=null?m.max:Math.ceil(pp+c*D.cfg.cobertura);const sug=m.noPedir?0:Math.max(0,Math.ceil(Math.max(obj-disp,nec-disp)));
+  return{m,cl,st,ec,c,nec,pp,disp,saldo,cob,estado,sug,agota:isFinite(cob)?addWd(today(),Math.floor(cob)):null};
 }
+const relevantes=cl=>matsOf(cl).filter(m=>m.min!=null||m.ud!=null||D.kits.some(k=>k.cliente===cl&&k.items.some(i=>i.m===m.id)));
 function estCaj(c){const n=c.elems.length,i=c.elems.filter(x=>x.estado==='instalado').length,inc=c.elems.some(x=>x.estado==='incidencia');
-  const est=i===n?'completado':i>0||inc?'encurso':'pendiente';
-  const fin=est==='completado'?c.elems.reduce((m,x)=>x.fecha>m?x.fecha:m,''):null;return{n,i,inc,est,fin}}
+  const est=n&&i===n?'completado':i>0||inc?'encurso':'pendiente';const fin=est==='completado'?c.elems.reduce((m,x)=>x.fecha>m?x.fecha:m,''):null;return{n,i,inc,est,fin}}
 const EST={completado:['Completado','c-ok'],encurso:['En curso','c-acc'],pendiente:['Pendiente','c-mut']};
-const STK={ok:['Correcto','c-ok'],encamino:['Cubierto por pedido','c-mut'],bajo:['Pedir','c-warn'],agotado:['Agotado','c-hot']};
+const STK={ok:['Correcto','c-ok'],encamino:['Cubierto por pedido','c-mut'],bajo:['Pedir','c-warn'],agotado:['Agotado','c-hot'],nopedir:['No pedir','c-mut']};
 const chip=([t,c])=>`<span class="chip ${c}">${esc(t)}</span>`;
-const kitOf=(e,t)=>D.kits.find(k=>k.entidad===e&&k.tipo===t);
+const matLbl=m=>`${esc(m.nombre)} <span class="small mut">${esc(m.codigo)}</span>`;
 
 /* ---------- permisos ---------- */
-const VIEWS=[['panel','Panel'],['cajeros','Cajeros'],['stock','Stock'],['solicitudes','Solicitudes'],['config','Configuración']];
-const canView=v=>U&&(U.rol==='admin'||(U.rol==='tecnico'&&v!=='config'&&v!=='solicitudes')||(U.rol==='cliente'&&(v==='panel'||v==='cajeros')));
-const canAct=c=>U&&(U.rol==='admin'||U.rol==='tecnico');
-const myCaj=()=>U.rol==='cliente'?D.cajeros.filter(c=>c.entidad===U.entidad):D.cajeros;
+const VIEWS=[['panel','Panel'],['cajeros','Cajeros'],['envios','Solicitudes a almacén'],['stock','Stock'],['pedidos','Pedidos'],['config','Configuración']];
+const canView=v=>U&&(U.rol==='admin'||(U.rol==='tecnico'&&(v==='panel'||v==='cajeros'||v==='stock'))||(U.rol==='cliente'&&(v==='panel'||v==='cajeros')));
+const canAct=()=>U&&(U.rol==='admin'||U.rol==='tecnico');
+const myCaj=()=>U.rol==='cliente'?D.cajeros.filter(c=>c.cliente===U.cliente):D.cajeros;
 const ROL={admin:'Administrador',tecnico:'Técnico',cliente:'Cliente'};
+const cliConCaj=()=>D.clientes.filter(c=>D.cajeros.some(x=>x.cliente===c.id));
 
-/* ---------- render principal ---------- */
-let view='panel',fil={q:'',ent:'',est:'',lim:40},draft=null,cfgTab='kits',kitSel={e:'E1',t:'T1'},adjOpen=null,incOpen=null,openCaj=null;
+/* ---------- render ---------- */
+let view='panel',fil={q:'',cli:'',est:'',lim:40},cfgTab='kits',kitSel={c:'CARDTRONICS',t:'T0'},matCli='CARDTRONICS',stkCli='CARDTRONICS',adjOpen=null,incOpen=null,openCaj=null,env=null,ped=null,pEnt='',resetArm=false,chartsDraw=null;
 function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v[0]===h)?h:'panel';if(U&&!canView(view))view='panel';render()}
 function render(){
   if(!U){$('#who').innerHTML='';$('#nav').innerHTML='';return renderLogin()}
-  $('#who').innerHTML=`${esc(U.nombre)}<br><span style="opacity:.7">${ROL[U.rol]}${U.entidad?' · '+esc(ENT(U.entidad).nombre):''}</span><button class="sm" data-a="logout">Cambiar</button>`;
+  $('#who').innerHTML=`${esc(U.nombre)}<br><span style="opacity:.7">${ROL[U.rol]}${U.cliente?' · '+esc(CLI(U.cliente).nombre):''}</span><button class="sm" data-a="logout">Cambiar</button>`;
   $('#nav').innerHTML=VIEWS.filter(v=>canView(v[0])).map(([k,t])=>`<a href="#${k}" class="${k===view?'on':''}">${t}</a>`).join('');
-  ({panel:vPanel,cajeros:vCajeros,stock:vStock,solicitudes:vSol,config:vConfig})[view]();
+  ({panel:vPanel,cajeros:vCajeros,envios:vEnvios,stock:vStock,pedidos:vPedidos,config:vConfig})[view]();
   if(openCaj)drawer(openCaj);
 }
 function renderLogin(){
   $('#view').innerHTML=`<div class="login"><h1>Entrar</h1><p class="mut">Elige un usuario de ejemplo para ver la app con su rol. Con Supabase cada persona entrará con su email y contraseña.</p>
-  ${D.usuarios.map(u=>`<button data-a="login" data-id="${esc(u.id)}"><span><b>${esc(u.nombre)}</b><br><span class="small mut">${ROL[u.rol]}${u.entidad?' · '+esc(ENT(u.entidad).nombre):''}</span></span><span>›</span></button>`).join('')}</div>`;
+  ${D.usuarios.map(u=>`<button data-a="login" data-id="${esc(u.id)}"><span><b>${esc(u.nombre)}</b><br><span class="small mut">${ROL[u.rol]}${u.cliente?' · '+esc(CLI(u.cliente).nombre):''}</span></span><span>›</span></button>`).join('')}</div>`;
 }
 
-/* ---------- panel ejecutivo ---------- */
+/* ---------- panel / informe ---------- */
 function weeks(n){const M=monday(today());return Array.from({length:n},(_,i)=>addDays(M,-7*(n-1-i)))}
-let pEnt='';
 function vPanel(){
-  const entSel=U.rol==='cliente'?U.entidad:pEnt;
-  const cs=entSel?D.cajeros.filter(c=>c.entidad===entSel):D.cajeros,es=cs.map(c=>({c,...estCaj(c)}));
+  const entSel=U.rol==='cliente'?U.cliente:pEnt;
+  const cs=entSel?D.cajeros.filter(c=>c.cliente===entSel):D.cajeros,es=cs.map(c=>({c,...estCaj(c)}));
   const tot=cs.length,comp=es.filter(x=>x.est==='completado').length,cur=es.filter(x=>x.est==='encurso').length,pen=tot-comp-cur,inc=es.filter(x=>x.inc).length;
   const W=weeks(12),wl=W.map(w=>es.filter(x=>x.fin&&monday(x.fin)===w).length);
   const last=wl[10],avg4=(wl[7]+wl[8]+wl[9]+wl[10])/4,cfg=D.cfg;
   const inOk=last>=cfg.objMin;const ritmo=avg4>0?Math.ceil(pen/avg4):null;
-  const admin=U.rol!=='cliente'&&!entSel;const codes=new Set(cs.map(c=>c.codigo));
-  const incs=[];for(const c of cs)for(const x of c.elems)if(x.estado==='incidencia')incs.push({c,el:E(x.el).nombre,nota:x.nota||'Sin detalle',f:x.fecha||today()});incs.sort((a,b)=>a.f.localeCompare(b.f));
-  const st=admin?D.elementos.map(e=>info(e.id)):[];const bajos=st.filter(s=>s.estado==='bajo'||s.estado==='agotado');
-  const elw=W.map(w=>{const we=addDays(w,7);let q=0;for(const m of D.movs)if(m.t==='salida'&&m.f>=w&&m.f<we&&codes.has(m.ref))q-=m.q;return q});
-  const cfg2=D.cfg;
+  const admin=U.rol!=='cliente'&&!entSel;
+  const incs=[];for(const c of cs)for(const x of c.elems)if(x.estado==='incidencia')incs.push({c,el:MAT(x.m).nombre,nota:x.nota||'Sin detalle',f:x.fecha||today()});incs.sort((a,b)=>a.f.localeCompare(b.f));
+  const st=admin?cliConCaj().flatMap(c=>relevantes(c.id).map(m=>info(c.id,m.id))):[];const bajos=st.filter(s=>s.estado==='bajo'||s.estado==='agotado');
+  const sinEnvio=cs.filter(c=>!c.envio&&estCaj(c).est!=='completado').length;
+  const ents=entSel?[CLI(entSel)]:cliConCaj();
   $('#view').innerHTML=`
-  ${U.rol!=='cliente'?`<div class="toolbar noprint"><label style="flex:1 1 220px">Informe de<select id="pEnt"><option value="">Todas las entidades</option>${D.entidades.map(e=>`<option value="${e.id}" ${pEnt===e.id?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></label><button data-a="print" style="align-self:end">Sacar informe (PDF)</button></div>`:''}
-  <div class="phead"><img src="${esc(cfg2.logo||'logo.jpg')}" alt="Logo"><span style="margin-left:auto;text-align:right" class="small">Fecha de emisión<br><b>${fd(today())}</b></span></div>
-  <section class="hero"><h1>Informe ejecutivo de instalaciones</h1><p class="mut" style="margin:0">${entSel?esc(ENT(entSel).nombre):'Todas las entidades'} &nbsp;·&nbsp; situación a ${pd(today()).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}</p>
-</section>
+  ${U.rol!=='cliente'?`<div class="toolbar noprint"><label style="flex:1 1 220px">Informe de<select id="pEnt"><option value="">Todos los clientes</option>${cliConCaj().map(e=>`<option value="${e.id}" ${pEnt===e.id?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></label><button data-a="print" style="align-self:end">Sacar informe (PDF)</button></div>`:''}
+  <div class="phead"><img src="logo.jpg" alt="Logo"><span style="margin-left:auto;text-align:right" class="small">Fecha de emisión<br><b>${fd(today())}</b></span></div>
+  <section class="hero"><h1>Informe ejecutivo de instalaciones</h1><p class="mut" style="margin:0">${entSel?esc(CLI(entSel).nombre):'Todos los clientes'} &nbsp;·&nbsp; situación a ${pd(today()).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}</p></section>
   <div class="kpis">
     <div class="kpi"><span class="small mut">Completados</span><big>${comp}</big><span class="small mut">${tot?Math.round(comp/tot*100):0}% de ${tot}</span></div>
     <div class="kpi"><span class="small mut">En curso</span><big>${cur}</big><span class="small mut">con algún elemento puesto</span></div>
     <div class="kpi"><span class="small mut">Pendientes</span><big>${pen}</big><span class="small mut">sin empezar</span></div>
     <div class="kpi ${inc?'hot':''}"><span class="small mut">Incidencias abiertas</span><big>${inc}</big><span class="small mut">cajeros bloqueados</span></div>
-    ${admin?`<div class="kpi ${bajos.length?'hot':''}"><span class="small mut">Elementos a pedir</span><big>${bajos.length}</big><span class="small mut">de ${st.length} referencias</span></div>
-    <div class="kpi"><span class="small mut">Plazo real de reposición</span><big>${n1(plazoReal())}</big><span class="small mut">días laborables</span></div>`:''}
+    ${admin?`<div class="kpi ${bajos.length?'hot':''}"><span class="small mut">Materiales a pedir</span><big>${bajos.length}</big><span class="small mut">referencias por cliente</span></div>
+    <div class="kpi"><span class="small mut">Sin solicitud de material</span><big>${sinEnvio}</big><span class="small mut">cajeros pendientes</span></div>`:''}
   </div>
   <div class="grid2">
     <div class="card"><h2>Cajeros completados por semana</h2><p class="sub small mut">Últimas 12 semanas.${entSel?'':` Franja: objetivo ${cfg.objMin}-${cfg.objMax}.`}</p><svg class="svgc" id="ch1" role="img" aria-label="Cajeros completados por semana"></svg></div>
-    <div class="card"><h2>Avance por entidad</h2><p class="sub small mut">Cajeros completados, en curso y pendientes.</p><div id="ch2"></div>
+    <div class="card"><h2>Avance por cliente</h2><p class="sub small mut">Cajeros completados, en curso y pendientes.</p><div id="ch2"></div>
     <div class="legend"><span style="--c:var(--ok)">Completado</span><span style="--c:var(--acc)">En curso</span><span style="--c:color-mix(in srgb,var(--mut) 35%,transparent)">Pendiente</span></div></div>
   </div>
   <div class="card" style="margin-bottom:16px"><h2 style="margin-bottom:10px">Resumen</h2><ul style="margin:0;padding-left:20px;display:grid;gap:4px">
@@ -260,190 +264,244 @@ function vPanel(){
    <li><b>Ritmo:</b> ${n1(avg4)} cajeros/semana de media en las últimas 4 semanas; ${last} la semana anterior${entSel?'':` (objetivo ${cfg.objMin}-${cfg.objMax}: ${inOk?'cumplido':'no cumplido'})`}.</li>
    ${ritmo?`<li><b>Previsión:</b> finalización de los pendientes en torno al ${fd(addWd(today(),ritmo*5))} (${ritmo} semanas).</li>`:''}
    <li><b>Incidencias abiertas:</b> ${inc?`${inc} ${inc===1?'cajero bloqueado':'cajeros bloqueados'}: `+incs.map(x=>`${esc(x.c.codigo)} (${esc(x.nota)})`).join('; '):'ninguna'}.</li>
-   ${admin?`<li><b>Material:</b> ${bajos.length?bajos.length+' referencias por debajo del punto de pedido':'stock suficiente en todas las referencias'}; plazo real de reposición ${n1(plazoReal())} días laborables.</li>`:''}
+   ${admin?`<li><b>Material:</b> ${bajos.length?bajos.length+' referencias por debajo del mínimo o sin cubrir la necesidad pendiente':'stock suficiente en todas las referencias'}; plazo real de reposición ${n1(plazoReal())} días laborables.</li>`:''}
   </ul></div>
-  ${incs.length?`<div class="card" style="margin-bottom:16px"><h2>Incidencias abiertas</h2><p class="sub small mut">Cajeros que no se pueden terminar y por qué.</p><table class="stack"><thead><tr><th>Cajero</th><th>Localidad</th><th>Elemento afectado</th><th>Motivo</th><th>Desde</th><th class="n">Días</th></tr></thead><tbody>${incs.map(x=>`<tr><td><b>${esc(x.c.codigo)}</b>${entSel?'':'<br><span class="small mut">'+esc(ENT(x.c.entidad).nombre)+'</span>'}</td><td>${esc(x.c.localidad)}</td><td>${esc(x.el)}</td><td>${esc(x.nota)}</td><td>${fd(x.f)}</td><td class="n">${wdBetween(x.f,today())}</td></tr>`).join('')}</tbody></table></div>`:''}
-  ${admin?`<div class="grid2">
-    <div class="card"><h2>Stock frente al punto de pedido</h2><p class="sub small mut">Barra: stock actual · raya roja: punto de pedido · derecha: días de cobertura.</p><div id="ch3"></div></div>
-    <div class="card"><h2>Elementos instalados por semana</h2><p class="sub small mut">Unidades que salen del almacén.</p><svg class="svgc" id="ch4" role="img" aria-label="Elementos instalados por semana"></svg></div>
-  </div>
-  <div class="card" style="margin-bottom:16px"><h2>Previsión de rotura de stock</h2><p class="sub small mut">Ordenado por la fecha en la que se acabaría cada elemento al ritmo actual.</p>
-  <table class="stack"><thead><tr><th>Elemento</th><th class="n">Stock</th><th class="n">En camino</th><th class="n">Consumo/día</th><th class="n">Cobertura</th><th>Se agota</th><th>Estado</th></tr></thead><tbody>
-  ${[...st].sort((a,b)=>a.cob-b.cob).map(s=>`<tr><td>${esc(s.e.nombre)}</td><td class="n">${s.st}</td><td class="n">${s.ec||''}</td><td class="n">${n1(s.c)}</td><td class="n">${isFinite(s.cob)?n1(s.cob)+' d':'—'}</td><td>${s.agota?fd(s.agota):'—'}</td><td>${chip(STK[s.estado])}</td></tr>`).join('')}
-  </tbody></table></div>`:''}
-  ${entSel?`<div class="card scroll" style="margin-bottom:16px"><h2>Detalle de cajeros</h2><p class="sub small mut">${cs.length} cajeros de ${esc(ENT(entSel).nombre)}.</p><table class="stack"><thead><tr><th>Código</th><th>Localidad</th><th>Tipo</th><th>Estado</th><th class="n">Elementos</th><th>Fin</th></tr></thead><tbody>${[...es].sort((a,b)=>a.c.codigo.localeCompare(b.c.codigo)).map(x=>`<tr><td>${esc(x.c.codigo)}</td><td>${esc(x.c.localidad)}</td><td>${esc(TIP(x.c.tipo).nombre)}</td><td>${chip(EST[x.est])}${x.inc?' '+chip(['Incidencia','c-warn']):''}</td><td class="n">${x.i}/${x.n}</td><td>${fd(x.fin)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${incs.length?`<div class="card" style="margin-bottom:16px"><h2>Incidencias abiertas</h2><p class="sub small mut">Cajeros que no se pueden terminar y por qué.</p><table class="stack"><thead><tr><th>Cajero</th><th>Localidad</th><th>Elemento afectado</th><th>Motivo</th><th>Desde</th><th class="n">Días</th></tr></thead><tbody>${incs.map(x=>`<tr><td><b>${esc(x.c.codigo)}</b>${entSel?'':'<br><span class="small mut">'+esc(CLI(x.c.cliente).nombre)+'</span>'}</td><td>${esc(x.c.localidad)}</td><td>${esc(x.el)}</td><td>${esc(x.nota)}</td><td>${fd(x.f)}</td><td class="n">${wdBetween(x.f,today())}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${admin?`<div class="card" style="margin-bottom:16px"><h2>Material a pedir</h2><p class="sub small mut">Referencias por debajo del mínimo, agotadas o que no cubren los cajeros pendientes de solicitud.</p>
+  ${bajos.length?`<table class="stack"><thead><tr><th>Cliente</th><th>Material</th><th class="n">Stock</th><th class="n">En camino</th><th class="n">Necesidad</th><th class="n">Mín / Máx</th><th>Estado</th></tr></thead><tbody>
+  ${bajos.map(s=>`<tr><td>${esc(CLI(s.cl).nombre)}</td><td>${matLbl(s.m)}</td><td class="n">${s.st}</td><td class="n">${s.ec||''}</td><td class="n">${s.nec||''}</td><td class="n">${s.m.min??'—'} / ${s.m.max??'—'}</td><td>${chip(STK[s.estado])}</td></tr>`).join('')}</tbody></table>`:'<p>Nada pendiente de pedir.</p>'}</div>`:''}
+  ${entSel?`<div class="card scroll" style="margin-bottom:16px"><h2>Detalle de cajeros</h2><p class="sub small mut">${cs.length} cajeros de ${esc(CLI(entSel).nombre)}.</p><table class="stack"><thead><tr><th>Código</th><th>Localidad</th><th>Tipo</th><th>Estado</th><th class="n">Elementos</th><th>Fin</th></tr></thead><tbody>${[...es].sort((a,b)=>a.c.codigo.localeCompare(b.c.codigo)).map(x=>`<tr><td>${esc(x.c.codigo)}</td><td>${esc(x.c.localidad)}</td><td>${esc(TIP(x.c.tipo).nombre)}</td><td>${chip(EST[x.est])}${x.inc?' '+chip(['Incidencia','c-warn']):''}</td><td class="n">${x.i}/${x.n}</td><td>${fd(x.fin)}</td></tr>`).join('')}</tbody></table></div>`:''}
   <div class="row noprint"><button data-a="print">Sacar informe (PDF)</button><button class="sec" data-a="csv" data-k="cajeros">Exportar cajeros (Excel)</button>${admin?'<button class="sec" data-a="csv" data-k="stock">Exportar stock (Excel)</button><button class="sec" data-a="csv" data-k="movs">Exportar movimientos (Excel)</button>':''}</div>`;
   if($('#pEnt'))$('#pEnt').onchange=e=>{pEnt=e.target.value;vPanel()};
-  const ents=entSel?[ENT(entSel)]:D.entidades;
-  $('#ch2').innerHTML=ents.map(en=>{const xs=es.filter(x=>x.c.entidad===en.id),n=xs.length||1,a=xs.filter(x=>x.est==='completado').length,b=xs.filter(x=>x.est==='encurso').length;
+  $('#ch2').innerHTML=ents.map(en=>{const xs=es.filter(x=>x.c.cliente===en.id),n=xs.length||1,a=xs.filter(x=>x.est==='completado').length,b=xs.filter(x=>x.est==='encurso').length;
     return`<div class="hb"><span>${esc(en.nombre)}</span><div class="track"><i style="width:${a/n*100}%;background:var(--ok)"></i><i style="width:${b/n*100}%;background:var(--acc)"></i></div><b>${Math.round(a/n*100)}%</b></div>`}).join('');
-  if(admin){const mx=Math.max(1,...st.map(s=>Math.max(s.st,s.pp)))*1.1;
-    $('#ch3').innerHTML=st.map(s=>`<div class="hb"><span title="${esc(s.e.nombre)}">${esc(s.e.nombre)}</span><div class="track"><i style="width:${Math.max(0,s.st)/mx*100}%;background:${s.estado==='bajo'||s.estado==='agotado'?'var(--warn)':'var(--ink)'}"></i><span class="pp" style="left:${s.pp/mx*100}%"></span></div><b>${isFinite(s.cob)?n1(s.cob)+' d':'—'}</b></div>`).join('')}
-  const lab=W.map(w=>fdl(w));
-  const draw=()=>{bars($('#ch1'),lab,wl,entSel?null:[cfg.objMin,cfg.objMax]);if(admin)line($('#ch4'),lab,elw)};
-  draw();chartsDraw=draw;
+  const lab=W.map(w=>fdl(w));chartsDraw=()=>bars($('#ch1'),lab,wl,entSel?null:[cfg.objMin,cfg.objMax]);chartsDraw();
 }
-let chartsDraw=null;
-function axisMax(v){const m=Math.max(1,...v)*1.1;const st=[1,2,5,10,20,25,50,100,200,250,500].find(x=>x>=m/4)||1000;axStep=st;return Math.ceil(m/st)*st}let axStep=1;
+let axStep=1;
+function axisMax(v){const m=Math.max(1,...v)*1.1;const st=[1,2,5,10,20,25,50,100,200,250,500].find(x=>x>=m/4)||1000;axStep=st;return Math.ceil(m/st)*st}
 function bars(svg,lab,v,band){if(!svg)return;const w=svg.clientWidth||600,h=230,L=30,B=26,T=8;const mx=axisMax([...v,band?band[1]:0]);const y=x=>T+(h-T-B)*(1-x/mx);const bw=(w-L)/v.length;
-  let s='';for(let val=0;val<=mx+1e-9;val+=axStep){s+=`<line x1="${L}" x2="${w}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${Math.round(val)}</text>`}
+  let s='';for(let val=0;val<=mx+1e-9;val+=axStep)s+=`<line x1="${L}" x2="${w}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${Math.round(val)}</text>`;
   if(band)s+=`<rect x="${L}" width="${w-L}" y="${y(band[1])}" height="${y(band[0])-y(band[1])}" fill="var(--acc)" opacity=".35"/>`;
   v.forEach((x,i)=>{const bx=L+i*bw+bw*.18,bww=bw*.64;s+=`<rect x="${bx}" y="${y(x)}" width="${bww}" height="${h-B-y(x)}" rx="3" fill="${i===v.length-1?'var(--mut)':band&&x<band[0]?'var(--warn)':'var(--ink)'}"><title>${esc(lab[i])}: ${x}</title></rect>`;
     if(bw>26)s+=`<text x="${bx+bww/2}" y="${y(x)-4}" font-size="11" text-anchor="middle" fill="var(--ink)">${x}</text>`;
     if(i%(bw<44?2:1)===0)s+=`<text x="${bx+bww/2}" y="${h-8}" font-size="11" text-anchor="middle" fill="var(--mut)">${esc(lab[i])}</text>`});
   svg.innerHTML=s}
-function line(svg,lab,v){if(!svg)return;const w=svg.clientWidth||600,h=230,L=34,B=26,T=10,R=10;const mx=axisMax(v);const y=x=>T+(h-T-B)*(1-x/mx);const x=i=>L+(w-L-R)*i/(v.length-1);
-  let s='';for(let val=0;val<=mx+1e-9;val+=axStep){s+=`<line x1="${L}" x2="${w}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${Math.round(val)}</text>`}
-  s+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${v.map((q,i)=>x(i)+','+y(q)).join(' ')}"/>`;
-  v.forEach((q,i)=>{s+=`<circle cx="${x(i)}" cy="${y(q)}" r="4.5" fill="var(--acc)" stroke="var(--ink)" stroke-width="1.5"><title>${esc(lab[i])}: ${q}</title></circle>`;if(i%((w<520)?3:2)===0||i===v.length-1)s+=`<text x="${x(i)}" y="${h-8}" font-size="11" text-anchor="middle" fill="var(--mut)">${esc(lab[i])}</text>`});
-  svg.innerHTML=s}
 const ro=new ResizeObserver(()=>{if(view==='panel'&&chartsDraw)chartsDraw()});ro.observe(document.body);
 
 /* ---------- cajeros ---------- */
 function vCajeros(){
-  const cs=myCaj().map(c=>({c,...estCaj(c)}));const q=fil.q.trim().toLowerCase();
-  const f=cs.filter(x=>(!q||(x.c.codigo+' '+x.c.localidad+' '+x.c.direccion).toLowerCase().includes(q))&&(!fil.ent||x.c.entidad===fil.ent)&&(!fil.est||(fil.est==='incidencia'?x.inc:x.est===fil.est)))
-    .sort((a,b)=>({encurso:0,pendiente:1,completado:2}[a.est]-{encurso:0,pendiente:1,completado:2}[b.est])||(b.fin||'').localeCompare(a.fin||'')||a.c.codigo.localeCompare(b.c.codigo));
+  const cs=myCaj().map(c=>({c,...estCaj(c)}));const q=fil.q.trim().toLowerCase();const ord={encurso:0,pendiente:1,completado:2};
+  const f=cs.filter(x=>(!q||(x.c.codigo+' '+x.c.localidad+' '+x.c.direccion).toLowerCase().includes(q))&&(!fil.cli||x.c.cliente===fil.cli)&&(!fil.est||(fil.est==='incidencia'?x.inc:fil.est==='sinenvio'?!x.c.envio&&x.est!=='completado':x.est===fil.est)))
+    .sort((a,b)=>ord[a.est]-ord[b.est]||(b.fin||'').localeCompare(a.fin||'')||a.c.codigo.localeCompare(b.c.codigo));
   $('#view').innerHTML=`<div class="row" style="margin-bottom:16px"><h1 class="grow">Cajeros</h1>${U.rol==='admin'?'<button class="acc" data-a="newCaj">Nuevo cajero</button>':''}</div>
   <div id="newCajBox"></div>
-  <div class="toolbar"><input id="fq" type="search" placeholder="Buscar código, localidad o dirección" value="${esc(fil.q)}" aria-label="Buscar">
-  ${U.rol!=='cliente'?`<select id="fent" aria-label="Entidad"><option value="">Todas las entidades</option>${D.entidades.map(e=>`<option value="${e.id}" ${fil.ent===e.id?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select>`:''}
-  <select id="fest" aria-label="Estado"><option value="">Todos los estados</option>${[['pendiente','Pendientes'],['encurso','En curso'],['completado','Completados'],['incidencia','Con incidencia']].map(([k,t])=>`<option value="${k}" ${fil.est===k?'selected':''}>${t}</option>`).join('')}</select></div>
+  <div class="toolbar"><input id="fq" type="search" placeholder="Buscar ATM, localidad o dirección" value="${esc(fil.q)}" aria-label="Buscar">
+  ${U.rol!=='cliente'?`<select id="fcli" aria-label="Cliente"><option value="">Todos los clientes</option>${cliConCaj().map(e=>`<option value="${e.id}" ${fil.cli===e.id?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select>`:''}
+  <select id="fest" aria-label="Estado"><option value="">Todos los estados</option>${[['pendiente','Pendientes'],['encurso','En curso'],['completado','Completados'],['incidencia','Con incidencia'],['sinenvio','Sin solicitud de material']].map(([k,t])=>`<option value="${k}" ${fil.est===k?'selected':''}>${t}</option>`).join('')}</select></div>
   <p class="small mut">${f.length} cajeros</p>
-  <div class="list">${f.slice(0,fil.lim).map(x=>`<button class="it" data-a="open" data-id="${esc(x.c.id)}"><span><b>${esc(x.c.codigo)}</b> · ${esc(ENT(x.c.entidad).nombre)} · ${esc(TIP(x.c.tipo).nombre)}<br><span class="small mut">${esc(x.c.direccion)}, ${esc(x.c.localidad)}</span></span>
-   <span style="text-align:right">${chip(EST[x.est])}${x.inc?' '+chip(['Incidencia','c-warn']):''}<br><span class="small mut">${x.i}/${x.n} elementos${x.fin?' · '+fd(x.fin):''}</span></span><span class="prog"><i style="width:${x.i/x.n*100}%"></i></span></button>`).join('')}</div>
+  <div class="list">${f.slice(0,fil.lim).map(x=>`<button class="it" data-a="open" data-id="${esc(x.c.id)}"><span><b>${esc(x.c.codigo)}</b> · ${esc(CLI(x.c.cliente).nombre)} · ${esc(TIP(x.c.tipo).nombre)}<br><span class="small mut">${esc(x.c.direccion)}, ${esc(x.c.localidad)}</span></span>
+   <span style="text-align:right">${chip(EST[x.est])}${x.inc?' '+chip(['Incidencia','c-warn']):''}<br><span class="small mut">${x.i}/${x.n} elementos${x.fin?' · '+fd(x.fin):''}${!x.c.envio&&x.est!=='completado'?' · sin material':''}</span></span><span class="prog"><i style="width:${x.n?x.i/x.n*100:0}%"></i></span></button>`).join('')}</div>
   ${f.length>fil.lim?`<p><button class="sec" data-a="more">Ver más (${f.length-fil.lim})</button></p>`:''}`;
   $('#fq').oninput=e=>{fil.q=e.target.value;fil.lim=40;const p=e.target.selectionStart;vCajeros();const n=$('#fq');n.focus();n.setSelectionRange(p,p)};
-  if($('#fent'))$('#fent').onchange=e=>{fil.ent=e.target.value;vCajeros()};
+  if($('#fcli'))$('#fcli').onchange=e=>{fil.cli=e.target.value;vCajeros()};
   $('#fest').onchange=e=>{fil.est=e.target.value;vCajeros()};
 }
 function newCajForm(){
-  $('#newCajBox').innerHTML=`<form class="card form" id="fCaj" style="margin-bottom:18px"><label>Código<input name="codigo" required></label>
-  <label>Entidad<select name="entidad">${D.entidades.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></label>
+  $('#newCajBox').innerHTML=`<form class="card form" id="fCaj" style="margin-bottom:18px"><label>ATM<input name="codigo" required></label>
+  <label>Cliente<select name="cliente">${D.clientes.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></label>
   <label>Tipo de cajero<select name="tipo">${D.tipos.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></label>
+  <label>Estado del cajero<select name="estado"><option>Nuevo</option><option>Recuperado</option></select></label>
   <label>Dirección<input name="direccion" required></label><label>Localidad<input name="localidad" required></label>
   <div class="row"><button>Crear con su kit</button><button type="button" class="sec" data-a="cancelCaj">Cancelar</button></div></form>`;
   $('#fCaj').onsubmit=ev=>{ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target));
-    if(D.cajeros.some(c=>c.codigo.toLowerCase()===f.codigo.trim().toLowerCase()))return toast('Ya existe un cajero con ese código');
-    const k=kitOf(f.entidad,f.tipo);if(!k||!k.items.length)return toast('No hay kit definido para esa entidad y tipo. Créalo en Configuración.');
-    D.cajeros.unshift({id:uid('C'),codigo:f.codigo.trim(),entidad:f.entidad,tipo:f.tipo,direccion:f.direccion.trim(),localidad:f.localidad.trim(),alta:today(),elems:k.items.map(x=>({el:x.el,qty:x.qty,estado:'pendiente',fecha:null,usuario:null,serie:'',nota:''}))});
+    if(D.cajeros.some(c=>c.codigo.toLowerCase()===f.codigo.trim().toLowerCase()))return toast('Ya existe un cajero con ese ATM');
+    const k=kitOf(f.cliente,f.tipo);if(!k||!k.items.length)return toast('No hay kit para ese cliente y tipo. Créalo en Configuración → Kits.');
+    D.cajeros.unshift({id:uid('C'),codigo:f.codigo.trim(),cliente:f.cliente,tipo:f.tipo,estado:f.estado,direccion:f.direccion.trim(),localidad:f.localidad.trim(),alta:today(),envio:null,elems:k.items.map(x=>({m:x.m,qty:x.qty,estado:'pendiente',fecha:null,usuario:null,serie:'',nota:''}))});
     save();toast('Cajero creado con '+k.items.length+' elementos');vCajeros()};
 }
 function drawer(id){
-  const c=D.cajeros.find(x=>x.id===id);if(!c){closeD();return}openCaj=id;const s=estCaj(c),act=canAct(c);
-  $('#pane').innerHTML=`<div class="row"><h2 class="grow">${esc(c.codigo)}</h2><button class="sec sm" data-a="close" aria-label="Cerrar">Cerrar</button></div>
-  <p class="mut" style="margin:6px 0">${esc(ENT(c.entidad).nombre)} · ${esc(TIP(c.tipo).nombre)}<br>${esc(c.direccion)}, ${esc(c.localidad)} · alta ${fd(c.alta)}</p>
-  <p>${chip(EST[s.est])} <span class="small mut">${s.i} de ${s.n} elementos instalados</span></p>
+  const c=D.cajeros.find(x=>x.id===id);if(!c){closeD();return}openCaj=id;const s=estCaj(c),act=canAct(),ev=c.envio&&D.envios.find(e=>e.id===c.envio);
+  $('#pane').innerHTML=`<div class="row"><h2 class="grow">${esc(c.codigo)}</h2><button class="sec sm" data-a="close">Cerrar</button></div>
+  <p class="mut" style="margin:6px 0">${esc(CLI(c.cliente).nombre)} · ${esc(TIP(c.tipo).nombre)} · ${esc(c.estado||'')}<br>${esc(c.direccion)}, ${esc(c.localidad)} · alta ${fd(c.alta)}</p>
+  <p>${chip(EST[s.est])} <span class="small mut">${s.i} de ${s.n} elementos instalados</span><br><span class="small">${ev?`Material: solicitud ${esc(ev.id)} (${ev.estado==='enviada'?'enviada '+fd(ev.fechaEnvio):'preparada'})`:'<span style="color:var(--warn)">Sin solicitud de material</span>'}</span></p>
   ${act&&s.i<s.n?'<button class="acc" data-a="instAll" style="width:100%;margin:4px 0 6px">Marcar todo lo pendiente como instalado</button>':''}
-  ${c.elems.map(x=>{const e=E(x.el);return`<div class="el"><div class="row"><span class="grow"><b>${esc(e.nombre)}</b> × ${x.qty}<br><span class="small mut">${esc(e.codigo)}${x.fecha?' · '+fd(x.fecha)+' · '+esc(x.usuario||''):''}${x.serie?' · S/N '+esc(x.serie):''}</span></span>
+  ${c.elems.map(x=>{const m=MAT(x.m);return`<div class="el"><div class="row"><span class="grow"><b>${esc(m.nombre)}</b> × ${x.qty}<br><span class="small mut">${esc(m.codigo)}${x.fecha?' · '+fd(x.fecha)+' · '+esc(x.usuario||''):''}${x.serie?' · S/N '+esc(x.serie):''}</span></span>
     ${x.estado==='instalado'?chip(['Instalado','c-ok']):x.estado==='incidencia'?chip(['Incidencia','c-warn']):chip(['Pendiente','c-mut'])}</div>
     ${x.nota?`<span class="small" style="color:var(--warn)">${esc(x.nota)}</span>`:''}
-    ${act?`<div class="row">${x.estado!=='instalado'?`<input class="sm" placeholder="Nº de serie (opcional)" id="sn-${x.el}" style="flex:1 1 140px;min-height:36px;padding:5px 9px"><button class="sm" data-a="inst" data-el="${x.el}">Instalado</button>`:''}
-      ${x.estado==='pendiente'?`<button class="sm sec" data-a="inc" data-el="${x.el}">Incidencia</button>`:''}${x.estado!=='pendiente'?`<button class="sm sec" data-a="undo" data-el="${x.el}">Deshacer</button>`:''}</div>
-      ${incOpen===x.el?`<div class="row"><input id="incN" placeholder="Qué pasa (p. ej. sin acceso)" style="flex:1 1 200px"><button class="sm" data-a="incOk" data-el="${x.el}">Guardar</button></div>`:''}`:''}</div>`}).join('')}`;
+    ${act?`<div class="row">${x.estado!=='instalado'?`<input placeholder="Nº de serie (opcional)" id="sn-${x.m}" style="flex:1 1 140px;min-height:36px;padding:5px 9px"><button class="sm" data-a="inst" data-el="${x.m}">Instalado</button>`:''}
+      ${x.estado==='pendiente'?`<button class="sm sec" data-a="inc" data-el="${x.m}">Incidencia</button>`:''}${x.estado!=='pendiente'?`<button class="sm sec" data-a="undo" data-el="${x.m}">Deshacer</button>`:''}</div>
+      ${incOpen===x.m?`<div class="row"><input id="incN" placeholder="Qué pasa (p. ej. sin acceso al cuarto técnico)" style="flex:1 1 200px"><button class="sm" data-a="incOk" data-el="${x.m}">Guardar</button></div>`:''}`:''}</div>`}).join('')}`;
   $('#drawer').classList.add('on');if(incOpen&&$('#incN'))$('#incN').focus();
 }
 function closeD(){openCaj=null;incOpen=null;$('#drawer').classList.remove('on')}
-function install(c,x,serie){const st=stock(x.el);if(st<x.qty){toast(`No hay stock de ${E(x.el).nombre}: quedan ${st}`);return false}
-  x.estado='instalado';x.fecha=today();x.usuario=U.nombre;x.serie=serie||x.serie;x.nota='';D.movs.push({id:uid('m'),f:today(),el:x.el,q:-x.qty,t:'salida',ref:c.codigo,u:U.nombre});return true}
 
-/* ---------- stock ---------- */
+/* ---------- solicitudes a almacén (dossier agrupado) ---------- */
+function newEnv(){env={tipo:'MV',cliente:'CARDTRONICS',sel:[],ds:'',estadoCaj:'Nuevo',direccion:D.cfg.direccion||'',responsable:U.nombre,motivo:D.motivos.MV[0]||'',items:[],manual:false}}
+function recalcItems(){if(env.manual)return;const it={};for(const id of env.sel){const c=D.cajeros.find(x=>x.id===id);if(c)for(const e of c.elems)it[e.m]=(it[e.m]||0)+e.qty}env.items=Object.entries(it).map(([m,qty])=>({m,qty}))}
+function vEnvios(){
+  const ESTS={preparada:['Preparada','c-acc'],enviada:['Enviada','c-ok']};
+  const list=[...D.envios].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id));
+  let h=`<div class="row" style="margin-bottom:8px"><h1 class="grow">Solicitudes a almacén</h1>${!env?'<button class="acc" data-a="envNew">Nueva solicitud</button>':''}</div>
+  <p class="mut">Agrupa varios cajeros de un cliente en una sola solicitud. Se genera el Excel de "Gestión de Material - Solicitud Almacén ZC" y, al marcarla como enviada, el material se descuenta del stock del cliente.</p>`;
+  if(env){const pend=D.cajeros.filter(c=>c.cliente===env.cliente&&!c.envio&&estCaj(c).est!=='completado');
+    h+=`<div class="card" style="margin-bottom:18px"><h2 style="margin-bottom:12px">Nueva solicitud</h2>
+    <div class="form"><label>Tipo de solicitud<select id="eTipo">${Object.entries(TSOL).map(([k,t])=>`<option value="${k}" ${env.tipo===k?'selected':''}>${t}</option>`).join('')}</select></label>
+    <label>Cliente<select id="eCli">${D.clientes.map(c=>`<option value="${c.id}" ${env.cliente===c.id?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></label>
+    <label>Estado del cajero<select id="eEst"><option ${env.estadoCaj==='Nuevo'?'selected':''}>Nuevo</option><option ${env.estadoCaj==='Recuperado'?'selected':''}>Recuperado</option><option ${env.estadoCaj==='Nuevo y recuperado'?'selected':''}>Nuevo y recuperado</option></select></label>
+    <label>DS ATM (asume coste)<input id="eDs" value="${esc(env.ds)}"></label>
+    <label>Dirección de envío<input id="eDir" value="${esc(env.direccion)}"></label>
+    <label>Responsable que recibe<input id="eResp" value="${esc(env.responsable)}"></label>
+    <label>Motivo<select id="eMot">${(D.motivos[env.tipo]||[]).map(m=>`<option ${env.motivo===m?'selected':''}>${esc(m)}</option>`).join('')}</select></label></div>
+    <h3 style="margin:18px 0 8px">Cajeros (${env.sel.length} de ${pend.length} sin material)</h3>
+    <div class="row" style="margin-bottom:8px"><button class="sm sec" data-a="envAll">Seleccionar todos</button><button class="sm sec" data-a="envNone">Ninguno</button></div>
+    <div class="pick">${pend.length?pend.map(c=>`<label><input type="checkbox" data-sel="${esc(c.id)}" ${env.sel.includes(c.id)?'checked':''}> <span><b>${esc(c.codigo)}</b> · ${esc(TIP(c.tipo).nombre)} <span class="small mut">${esc(c.localidad)}</span></span></label>`).join(''):'<p class="mut">No hay cajeros de este cliente pendientes de material.</p>'}</div>
+    <h3 style="margin:18px 0 8px">Materiales</h3><p class="small mut" style="margin-top:0">${env.manual?'Editado a mano.':'Suma de los kits de los cajeros marcados.'} Puedes cambiar unidades o añadir material.</p>
+    <table class="stack"><thead><tr><th>Material</th><th>Código almacén</th><th class="n">Stock</th><th>Unidades</th><th></th></tr></thead><tbody>
+    ${env.items.map((it,i)=>{const m=MAT(it.m),s=stock(env.cliente,it.m);return`<tr><td>${esc(m.nombre)}</td><td>${esc(m.codigo)}</td><td class="n" style="${s<it.qty?'color:var(--hot);font-weight:700':''}">${s}</td><td><input type="number" min="0" data-q="${i}" value="${it.qty}" style="max-width:100px" aria-label="Unidades"></td><td><button class="sm sec" data-a="envDel" data-i="${i}">Quitar</button></td></tr>`}).join('')}</tbody></table>
+    <div class="row" style="margin-top:10px"><select id="eAdd" style="flex:1 1 260px"><option value="">Añadir material de ${esc(CLI(env.cliente).nombre)}…</option>${matsOf(env.cliente).filter(m=>!env.items.some(i=>i.m===m.id)).map(m=>`<option value="${m.id}">${esc(m.nombre)} · ${esc(m.codigo)}</option>`).join('')}</select></div>
+    <div class="row" style="margin-top:16px"><button data-a="envCreate">Crear solicitud</button><button class="sec" data-a="envX">Cancelar</button></div></div>`}
+  h+=`<div class="list">${list.map(s=>{const cj=s.cajeros.map(id=>D.cajeros.find(c=>c.id===id)?.codigo).filter(Boolean);return`<div class="card"><div class="row"><b class="grow">${esc(s.id)} · ${esc(TSOL[s.tipo])} · ${esc(CLI(s.cliente).nombre)}</b>${chip(ESTS[s.estado])}</div>
+   <p class="small mut" style="margin:6px 0">${fd(s.fecha)} · ${cj.length} cajeros: ${esc(cj.slice(0,8).join(', '))}${cj.length>8?'…':''}<br>Motivo: ${esc(s.motivo)} · Recibe: ${esc(s.responsable)}</p>
+   <p class="small" style="margin:6px 0">${s.items.slice(0,6).map(i=>`${esc(MAT(i.m).nombre)} <b>× ${i.qty}</b>`).join(' · ')}${s.items.length>6?` · y ${s.items.length-6} más`:''}</p>
+   <div class="row"><button class="sm" data-a="envXls" data-id="${esc(s.id)}">Descargar Excel</button>${s.estado==='preparada'?`<button class="sm acc" data-a="envSend" data-id="${esc(s.id)}">Marcar enviada</button><button class="sm sec" data-a="envRm" data-id="${esc(s.id)}">Eliminar</button>`:`<span class="small mut">Enviada ${fd(s.fechaEnvio)}</span>`}</div></div>`}).join('')}</div>`;
+  $('#view').innerHTML=h;
+  if(env){
+    $('#eTipo').onchange=e=>{env.tipo=e.target.value;env.motivo=(D.motivos[env.tipo]||[])[0]||'';vEnvios()};
+    $('#eCli').onchange=e=>{env.cliente=e.target.value;env.sel=[];env.manual=false;env.items=[];vEnvios()};
+    for(const[id,k]of[['eEst','estadoCaj'],['eDs','ds'],['eDir','direccion'],['eResp','responsable'],['eMot','motivo']])$('#'+id).oninput=$('#'+id).onchange=e=>env[k]=e.target.value;
+    document.querySelectorAll('[data-sel]').forEach(cb=>cb.onchange=()=>{const id=cb.dataset.sel;env.sel=cb.checked?[...env.sel,id]:env.sel.filter(x=>x!==id);recalcItems();vEnvios()});
+    document.querySelectorAll('[data-q]').forEach(i=>i.onchange=()=>{env.items[+i.dataset.q].qty=Math.max(0,Math.round(+i.value||0));env.manual=true});
+    $('#eAdd').onchange=e=>{if(!e.target.value)return;env.items.push({m:e.target.value,qty:1});env.manual=true;vEnvios()};
+  }
+}
+/* Excel con el formato del dossier */
+let jszipP=null;
+function loadJSZip(){if(window.JSZip)return Promise.resolve();return jszipP||(jszipP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=()=>{jszipP=null;ko()};document.head.appendChild(s)}))}
+const xe=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const isc=(ref,s,v)=>`<c r="${ref}"${s?` s="${s}"`:''} t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
+async function excelEnvio(s){
+  try{await loadJSZip()}catch(e){return toast('No se pudo cargar el generador de Excel. Revisa la conexión.')}
+  let buf;try{const r=await fetch('plantilla_'+s.tipo+'.xlsx');if(!r.ok)throw 0;buf=await r.arrayBuffer()}catch(e){return toast('No se encuentra la plantilla del Excel')}
+  const zip=await JSZip.loadAsync(buf),p='xl/worksheets/sheet1.xml';let x=await zip.file(p).async('string');
+  const cj=s.cajeros.map(id=>D.cajeros.find(c=>c.id===id)?.codigo).filter(Boolean);const cli=CLI(s.cliente);
+  const head={B7:cli.nombre,B8:cj.join(', '),B9:s.ds,B10:s.estadoCaj,B11:s.direccion,B12:s.responsable,B13:s.motivo};
+  for(const[ref,v]of Object.entries(head))x=x.replace(new RegExp(`<c r="${ref}" s="(\\d+)"[^>]*?(?:/>|>(?:(?!</c>).)*</c>)`),(m0,st)=>isc(ref,st,v));
+  const items=s.items.filter(i=>i.qty>0),n=Math.max(17,items.length);let rows='';
+  for(let k=0;k<n;k++){const r=17+k,last=k===n-1,it=items[k],m=it&&MAT(it.m);
+    rows+=`<row r="${r}">`+(it?isc('A'+r,last?5:3,m.desc||m.nombre)+isc('B'+r,last?31:0,m.codigo)+`<c r="C${r}" s="${last?6:4}"><v>${it.qty}</v></c>`:`<c r="A${r}" s="${last?5:3}"/>${last?`<c r="B${r}" s="31"/>`:''}<c r="C${r}" s="${last?6:4}"/>`)+'</row>'}
+  x=x.replace(/<row r="(1[7-9]|2\d|3[0-3])"[^>]*>.*?<\/row>/g,'').replace('</sheetData>',rows+'</sheetData>').replace(/<dimension ref="[^"]*"\/>/,`<dimension ref="A6:C${16+n}"/>`);
+  x=x.replace(/<row r="(\d+)"/g,(m0)=>m0);zip.file(p,x);
+  const blob=await zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  dlBlob(`Solicitud_${s.id}_${cli.nombre.replace(/\s+/g,'_')}_${TSOL[s.tipo].replace(/\s+/g,'_')}_${s.fecha}.xlsx`,blob);
+}
+
+/* ---------- stock por cliente ---------- */
 function vStock(){
-  const st=D.elementos.map(e=>info(e.id)),adm=U.rol==='admin',bajos=st.filter(s=>s.sug>0&&(s.estado==='bajo'||s.estado==='agotado'));
-  $('#view').innerHTML=`<div class="row" style="margin-bottom:8px"><h1 class="grow">Stock</h1>${adm&&bajos.length?`<button class="acc" data-a="mkSol">Pedir lo necesario (${bajos.length})</button>`:''}</div>
-  <p class="mut">Punto de pedido = consumo diario de las últimas 4 semanas × (plazo real de reposición ${n1(plazoReal())} días + ${D.cfg.margen} días de margen). Se tiene en cuenta lo que ya está en camino.</p>
-  <div class="card scroll" style="margin-bottom:18px"><table class="stack"><thead><tr><th>Elemento</th><th class="n">Stock</th><th class="n">En camino</th><th class="n">Consumo/día</th><th class="n">Punto de pedido</th><th class="n">Cobertura</th><th>Estado</th>${adm?'<th></th>':''}</tr></thead><tbody>
-  ${st.map(s=>`<tr><td><b>${esc(s.e.nombre)}</b><br><span class="small mut">${esc(s.e.codigo)}</span></td><td class="n"><b>${s.st}</b></td><td class="n">${s.ec||''}</td><td class="n">${n1(s.c)}</td><td class="n">${s.pp}${s.e.min!=null&&s.e.min!==''?' <span class="small mut">(fijo)</span>':''}</td><td class="n">${isFinite(s.cob)?n1(s.cob)+' d':'—'}</td><td>${chip(STK[s.estado])}</td>${adm?`<td><button class="sm sec" data-a="adj" data-el="${s.e.id}">Ajustar</button></td>`:''}</tr>
-  ${adjOpen===s.e.id?`<tr><td colspan="8"><form class="form" id="fAdj"><label>Cantidad (+ entra, − sale)<input name="q" type="number" required></label><label>Motivo<input name="m" placeholder="Recuento, rotura, devolución…" required></label><div class="row"><button>Guardar ajuste</button><button type="button" class="sec" data-a="adjX">Cancelar</button></div></form></td></tr>`:''}`).join('')}
+  const cls=cliConCaj().length?D.clientes.filter(c=>matsOf(c.id).length):D.clientes;if(!cls.some(c=>c.id===stkCli))stkCli=cls[0]?.id;
+  const st=relevantes(stkCli).map(m=>info(stkCli,m.id)),adm=U.rol==='admin',bajos=st.filter(s=>s.sug>0&&(s.estado==='bajo'||s.estado==='agotado'));
+  const ordE={agotado:0,bajo:1,encamino:2,ok:3,nopedir:4};st.sort((a,b)=>ordE[a.estado]-ordE[b.estado]);
+  $('#view').innerHTML=`<div class="row" style="margin-bottom:8px"><h1 class="grow">Stock</h1>${adm&&bajos.length?`<button class="acc" data-a="pedNew">Pedir lo necesario (${bajos.length})</button>`:''}</div>
+  <div class="subtabs">${cls.map(c=>`<button class="${c.id===stkCli?'on':''}" data-a="stkCli" data-k="${c.id}">${esc(c.nombre)}</button>`).join('')}</div>
+  <p class="mut">Mínimo y máximo del glosario de materiales. "Necesidad" son las unidades que piden los kits de los cajeros que aún no tienen solicitud de material; "Saldo" es lo que quedaría tras cubrirlos (stock + en camino − necesidad). Se propone pedir hasta el máximo.</p>
+  <div class="card scroll" style="margin-bottom:18px"><table class="stack"><thead><tr><th>Material</th><th class="n">Stock</th><th class="n">En camino</th><th class="n">Necesidad</th><th class="n">Saldo</th><th class="n">Mín / Máx</th><th class="n">Consumo/día</th><th>Estado</th>${adm?'<th></th>':''}</tr></thead><tbody>
+  ${st.map(s=>`<tr><td><b>${esc(s.m.nombre)}</b><br><span class="small mut">${esc(s.m.codigo)}${s.m.dist?' · '+esc(s.m.dist):''}${s.m.pres?' · '+esc(s.m.pres):''}</span></td><td class="n"><b>${s.st}</b></td><td class="n">${s.ec||''}</td><td class="n">${s.nec||''}</td><td class="n" style="${s.saldo<0?'color:var(--hot);font-weight:700':''}">${s.saldo}</td><td class="n">${s.m.min??'—'} / ${s.m.max??'—'}</td><td class="n">${n1(s.c)}</td><td>${chip(STK[s.estado])}</td>${adm?`<td><button class="sm sec" data-a="adj" data-el="${s.m.id}">Ajustar</button></td>`:''}</tr>
+  ${adjOpen===s.m.id?`<tr><td colspan="9"><form class="form" id="fAdj"><label>Cantidad (+ entra, − sale)<input name="q" type="number" required></label><label>Motivo<input name="m" placeholder="Recuento, rotura, devolución…" required></label><div class="row"><button>Guardar ajuste</button><button type="button" class="sec" data-a="adjX">Cancelar</button></div></form></td></tr>`:''}`).join('')}
   </tbody></table></div>
-  <h2 style="margin-bottom:10px">Últimos movimientos</h2>
-  <div class="card scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Elemento</th><th class="n">Cantidad</th><th>Tipo</th><th>Referencia</th><th>Usuario</th></tr></thead><tbody>
-  ${[...D.movs].sort((a,b)=>b.f.localeCompare(a.f)).slice(0,40).map(m=>`<tr><td>${fd(m.f)}</td><td>${esc(E(m.el).nombre)}</td><td class="n" style="color:${m.q<0?'var(--warn)':'var(--ok)'}">${m.q>0?'+':''}${m.q}</td><td>${esc(m.t)}</td><td>${esc(m.ref)}</td><td>${esc(m.u)}</td></tr>`).join('')}</tbody></table></div>`;
+  <h2 style="margin-bottom:10px">Últimos movimientos de ${esc(CLI(stkCli).nombre)}</h2>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Material</th><th class="n">Cantidad</th><th>Tipo</th><th>Referencia</th><th>Usuario</th></tr></thead><tbody>
+  ${D.movs.filter(m=>m.cli===stkCli).sort((a,b)=>b.f.localeCompare(a.f)).slice(0,40).map(m=>`<tr><td>${fd(m.f)}</td><td>${esc(MAT(m.m).nombre)}</td><td class="n" style="color:${m.q<0?'var(--warn)':'var(--ok)'}">${m.q>0?'+':''}${m.q}</td><td>${esc(m.t)}</td><td>${esc(m.ref)}</td><td>${esc(m.u)}</td></tr>`).join('')}</tbody></table></div>`;
   if($('#fAdj'))$('#fAdj').onsubmit=ev=>{ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target)),q=Math.round(Number(f.q));if(!q)return;
-    D.movs.push({id:uid('m'),f:today(),el:adjOpen,q,t:'ajuste',ref:f.m,u:U.nombre});adjOpen=null;save();toast('Ajuste guardado');vStock()};
+    D.movs.push({id:uid('m'),f:today(),cli:stkCli,m:adjOpen,q,t:'ajuste',ref:f.m,u:U.nombre});adjOpen=null;save();toast('Ajuste guardado');vStock()};
 }
 
-/* ---------- solicitudes ---------- */
-function solText(s){return`Solicitud de material ${s.id} (${fd(s.fecha)})\n\n`+s.items.map(i=>`- ${E(i.el).codigo} ${E(i.el).nombre}: ${i.qty} uds`).join('\n')+`\n\nPara instalaciones en cajeros. Gracias.\n${U.nombre}`}
-function vSol(){
-  const adm=U.rol==='admin';const ss=[...D.solicitudes].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id));
-  const ESTS={solicitada:['Solicitada','c-acc'],pedida:['Pedida por almacén','c-warn'],recibida:['Recibida','c-ok']};
-  $('#view').innerHTML=`<div class="row" style="margin-bottom:8px"><h1 class="grow">Solicitudes a almacén</h1>${adm&&!draft?'<button class="acc" data-a="solNew">Nueva solicitud</button>':''}</div>
-  <p class="mut">Plazo real medio desde que se solicita hasta que llega: <b>${n1(plazoReal())} días laborables</b>. Al marcar una solicitud como recibida, el stock se suma solo.</p>
-  ${draft?`<form class="card" id="fSol" style="margin-bottom:18px"><h2>Nueva solicitud</h2><p class="small mut">Cantidades sugeridas para cubrir ${D.cfg.cobertura} días de consumo además del punto de pedido. Cámbialas si quieres.</p>
-   <table class="stack"><thead><tr><th>Elemento</th><th class="n">Stock</th><th class="n">Sugerido</th><th>Pedir</th></tr></thead><tbody>
-   ${D.elementos.map(e=>{const s=info(e.id);return`<tr><td>${esc(e.nombre)}</td><td class="n">${s.st}</td><td class="n">${s.sug||''}</td><td><input type="number" min="0" name="${e.id}" value="${draft[e.id]||''}" style="max-width:110px" aria-label="Cantidad ${esc(e.nombre)}"></td></tr>`}).join('')}</tbody></table>
-   <div class="row" style="margin-top:12px"><button>Crear solicitud</button><button type="button" class="sec" data-a="solX">Cancelar</button></div></form>`:''}
-  <div class="list">${ss.map(s=>`<div class="card"><div class="row"><b class="grow">${esc(s.id)} · ${fd(s.fecha)}</b>${chip(ESTS[s.estado])}</div>
-   <p class="small" style="margin:8px 0">${s.items.map(i=>`${esc(E(i.el).nombre)} <b>× ${i.qty}</b>`).join(' · ')}</p>
-   <p class="small mut" style="margin:0 0 8px">${s.fechaPedida?'Pedida '+fd(s.fechaPedida):''}${s.fechaRecibida?' · Recibida '+fd(s.fechaRecibida)+' · '+wdBetween(s.fecha,s.fechaRecibida)+' días laborables':''}</p>
-   ${adm&&s.estado!=='recibida'?`<div class="row">${s.estado==='solicitada'?`<button class="sm sec" data-a="solPed" data-id="${esc(s.id)}">Almacén ya lo ha pedido</button>`:''}
-   <input type="date" class="sm" id="rd-${esc(s.id)}" value="${today()}" style="width:auto;min-height:36px;padding:4px 8px" aria-label="Fecha de recepción"><button class="sm" data-a="solRec" data-id="${esc(s.id)}">Recibida</button>
-   <button class="sm sec" data-a="solCopy" data-id="${esc(s.id)}">Copiar texto</button><a class="small" href="mailto:${esc(D.cfg.emailAlmacen)}?subject=${encodeURIComponent('Solicitud de material '+s.id)}&body=${encodeURIComponent(solText(s))}">Enviar por email a ${esc(D.cfg.emailAlmacen)}</a></div>`:''}</div>`).join('')}</div>`;
-  if($('#fSol'))$('#fSol').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target);const items=D.elementos.map(e=>({el:e.id,qty:Math.round(Number(f.get(e.id))||0)})).filter(i=>i.qty>0);
-    if(!items.length)return toast('Pon al menos una cantidad');const n=D.solicitudes.reduce((m,s)=>Math.max(m,parseInt(s.id.slice(1))||0),99)+1;
-    D.solicitudes.push({id:'S'+n,fecha:today(),estado:'solicitada',fechaPedida:null,fechaRecibida:null,items,usuario:U.nombre});draft=null;save();toast('Solicitud S'+n+' creada. Envíala a almacén.');vSol()};
+/* ---------- pedidos de reposición ---------- */
+function newPed(cl){ped={cliente:cl,q:{}};for(const m of relevantes(cl)){const s=info(cl,m.id);if(s.sug>0&&(s.estado==='bajo'||s.estado==='agotado'))ped.q[m.id]=s.sug}}
+function vPedidos(){
+  const ESTS={solicitado:['Solicitado a almacén','c-acc'],pedido:['Pedido (PO)','c-warn'],recibido:['Recibido','c-ok']};
+  const list=[...D.pedidos].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id));
+  let h=`<div class="row" style="margin-bottom:8px"><h1 class="grow">Pedidos de reposición</h1>${!ped?'<button class="acc" data-a="pedNew">Nuevo pedido</button>':''}</div>
+  <p class="mut">Lo que pides a almacén para reponer el stock reservado de cada cliente. Guarda PR, PO y ubicación. Plazo real medio: <b>${n1(plazoReal())} días laborables</b>. Al recibirlo se suma al stock.</p>`;
+  if(ped){h+=`<form class="card" id="fPed" style="margin-bottom:18px"><div class="row"><h2 class="grow">Nuevo pedido</h2><select id="pCli" style="width:auto">${D.clientes.filter(c=>matsOf(c.id).length).map(c=>`<option value="${c.id}" ${ped.cliente===c.id?'selected':''}>${esc(c.nombre)}</option>`).join('')}</select></div>
+   <p class="small mut">Prellenado con lo que está por debajo del mínimo, hasta el máximo. Cambia lo que quieras.</p>
+   <table class="stack"><thead><tr><th>Material</th><th class="n">Stock</th><th class="n">Mín / Máx</th><th class="n">Sugerido</th><th>Pedir</th></tr></thead><tbody>
+   ${relevantes(ped.cliente).filter(m=>!m.noPedir).map(m=>{const s=info(ped.cliente,m.id);return`<tr><td>${matLbl(m)}</td><td class="n">${s.st}</td><td class="n">${m.min??'—'} / ${m.max??'—'}</td><td class="n">${s.sug||''}</td><td><input type="number" min="0" name="${m.id}" value="${ped.q[m.id]||''}" style="max-width:100px" aria-label="Cantidad"></td></tr>`}).join('')}</tbody></table>
+   <div class="row" style="margin-top:12px"><button>Crear pedido</button><button type="button" class="sec" data-a="pedX">Cancelar</button></div></form>`}
+  h+=`<div class="list">${list.map(p=>`<div class="card"><div class="row"><b class="grow">${esc(p.id)} · ${esc(CLI(p.cliente).nombre)} · ${fd(p.fecha)}</b>${chip(ESTS[p.estado])}</div>
+   <p class="small" style="margin:8px 0">${p.items.map(i=>`${esc(MAT(i.m).nombre)} <b>× ${i.qty}</b>`).join(' · ')}</p>
+   <p class="small mut" style="margin:0 0 8px">${p.pr?'PR '+esc(p.pr):''}${p.po?' · PO '+esc(p.po):''}${p.ubic?' · Ubicación '+esc(p.ubic):''}${p.fechaRecibido?' · Recibido '+fd(p.fechaRecibido)+' · '+wdBetween(p.fecha,p.fechaRecibido)+' días laborables':''}</p>
+   ${p.estado!=='recibido'?`<div class="form"><label>PR<input id="pr-${esc(p.id)}" value="${esc(p.pr||'')}"></label><label>PO<input id="po-${esc(p.id)}" value="${esc(p.po||'')}"></label><label>Ubicación en almacén<input id="ub-${esc(p.id)}" value="${esc(p.ubic||'')}"></label><button class="sec" data-a="pedSave" data-id="${esc(p.id)}">Guardar datos</button>
+   <label>Fecha de recepción<input type="date" id="rd-${esc(p.id)}" value="${today()}"></label><button data-a="pedRec" data-id="${esc(p.id)}">Recibido</button><button class="sec" data-a="pedCopy" data-id="${esc(p.id)}">Copiar texto</button></div>`:''}</div>`).join('')}</div>`;
+  $('#view').innerHTML=h;
+  if(ped){$('#pCli').onchange=e=>{newPed(e.target.value);vPedidos()};
+    $('#fPed').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target);const items=relevantes(ped.cliente).map(m=>({m:m.id,qty:Math.round(+f.get(m.id)||0)})).filter(i=>i.qty>0);
+      if(!items.length)return toast('Pon al menos una cantidad');const n=D.pedidos.reduce((a,p)=>Math.max(a,parseInt(p.id.slice(1))||0),0)+1,id='P'+String(n).padStart(3,'0');
+      D.pedidos.push({id,fecha:today(),cliente:ped.cliente,items,estado:'solicitado',pr:'',po:'',ubic:'',fechaPedido:null,fechaRecibido:null,usuario:U.nombre});ped=null;save();toast('Pedido '+id+' creado');vPedidos()}}
 }
-function newDraft(){draft={};for(const e of D.elementos){const s=info(e.id);if(s.sug>0&&(s.estado==='bajo'||s.estado==='agotado'))draft[e.id]=s.sug}}
+const pedText=p=>`Pedido de reposición ${p.id} · ${CLI(p.cliente).nombre} (${fd(p.fecha)})\n\n`+p.items.map(i=>`- ${MAT(i.m).codigo} ${MAT(i.m).nombre}: ${i.qty} uds`).join('\n')+`\n\n${U.nombre}`;
 
 /* ---------- configuración ---------- */
 function vConfig(){
-  const tabs=[['kits','Kits'],['elementos','Elementos'],['catalogo','Entidades y tipos'],['usuarios','Usuarios'],['param','Parámetros'],['datos','Datos']];
+  const tabs=[['kits','Kits'],['materiales','Materiales'],['clientes','Clientes'],['tipos','Tipos de cajero'],['motivos','Motivos'],['usuarios','Usuarios'],['param','Parámetros'],['datos','Datos']];
   let h=`<h1 style="margin-bottom:16px">Configuración</h1><div class="subtabs">${tabs.map(([k,t])=>`<button class="${k===cfgTab?'on':''}" data-a="cfgTab" data-k="${k}">${t}</button>`).join('')}</div>`;
-  if(cfgTab==='kits'){const k=kitOf(kitSel.e,kitSel.t);
-    h+=`<p class="mut">Qué lleva cada cajero según su entidad y tipo. Los cambios se aplican a los cajeros que se den de alta a partir de ahora.</p>
-    <div class="card scroll" style="margin-bottom:16px"><table><thead><tr><th>Entidad</th>${D.tipos.map(t=>`<th>${esc(t.nombre)}</th>`).join('')}</tr></thead><tbody>
-    ${D.entidades.map(e=>`<tr><td>${esc(e.nombre)}</td>${D.tipos.map(t=>{const kk=kitOf(e.id,t.id),n=kk?kk.items.reduce((a,i)=>a+i.qty,0):0;return`<td><button class="sm ${kitSel.e===e.id&&kitSel.t===t.id?'':'sec'}" data-a="kitSel" data-e="${e.id}" data-t="${t.id}">${n?n+' uds':'Sin kit'}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
-    <form class="card" id="fKit"><h2>${esc(ENT(kitSel.e).nombre)} · ${esc(TIP(kitSel.t).nombre)}</h2><p class="small mut">Pon 0 o deja vacío lo que no lleva.</p>
-    <table class="stack"><thead><tr><th>Elemento</th><th>Cantidad</th></tr></thead><tbody>${D.elementos.map(e=>{const q=k?.items.find(i=>i.el===e.id)?.qty||'';return`<tr><td>${esc(e.nombre)} <span class="small mut">${esc(e.codigo)}</span></td><td><input type="number" min="0" name="${e.id}" value="${q}" style="max-width:110px" aria-label="Cantidad ${esc(e.nombre)}"></td></tr>`}).join('')}</tbody></table>
+  if(cfgTab==='kits'){const k=kitOf(kitSel.c,kitSel.t);const cl=D.clientes.filter(c=>matsOf(c.id).length);
+    h+=`<p class="mut">Material que lleva cada cajero según cliente y tipo (columnas de kits del glosario). Se aplica a los cajeros que se den de alta desde ahora.</p>
+    <div class="card scroll" style="margin-bottom:16px"><table><thead><tr><th>Tipo</th>${cl.map(c=>`<th>${esc(c.nombre)}</th>`).join('')}</tr></thead><tbody>
+    ${D.tipos.map(t=>`<tr><td>${esc(t.nombre)}</td>${cl.map(c=>{const kk=kitOf(c.id,t.id),n=kk?kk.items.length:0;return`<td><button class="sm ${kitSel.c===c.id&&kitSel.t===t.id?'':'sec'}" data-a="kitSel" data-c="${c.id}" data-t="${t.id}">${n?n+' ref.':'Sin kit'}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+    <form class="card" id="fKit"><h2>${esc(CLI(kitSel.c).nombre)} · ${esc(TIP(kitSel.t).nombre)}</h2><p class="small mut">Unidades por cajero. Deja vacío lo que no lleva.</p>
+    <table class="stack"><thead><tr><th>Material</th><th>Unidades</th></tr></thead><tbody>${matsOf(kitSel.c).map(m=>{const q=k?.items.find(i=>i.m===m.id)?.qty||'';return`<tr><td>${matLbl(m)}</td><td><input type="number" min="0" name="${m.id}" value="${q}" style="max-width:100px" aria-label="Unidades"></td></tr>`}).join('')}</tbody></table>
     <button style="margin-top:12px">Guardar kit</button></form>`}
-  if(cfgTab==='elementos'){h+=`<div class="card scroll" style="margin-bottom:16px"><table class="stack"><thead><tr><th>Código</th><th>Elemento</th><th>Punto de pedido fijo</th></tr></thead><tbody>
-    ${D.elementos.map(e=>`<tr><td>${esc(e.codigo)}</td><td>${esc(e.nombre)}</td><td><input type="number" min="0" data-min="${e.id}" value="${e.min??''}" placeholder="Automático (${info(e.id).pp})" style="max-width:200px" aria-label="Mínimo ${esc(e.nombre)}"></td></tr>`).join('')}</tbody></table></div>
-    <form class="card form" id="fEl"><label>Código<input name="codigo" required></label><label>Nombre<input name="nombre" required></label><label>Stock inicial<input name="st" type="number" min="0" value="0"></label><button>Añadir elemento</button></form>`}
-  if(cfgTab==='catalogo'){h+=`<div class="grid2"><div class="card"><h2>Entidades</h2><ul>${D.entidades.map(e=>`<li>${esc(e.nombre)}</li>`).join('')}</ul><form class="row" id="fEnt"><input name="n" placeholder="Nueva entidad" required style="flex:1"><button>Añadir</button></form></div>
-    <div class="card"><h2>Tipos de cajero</h2><ul>${D.tipos.map(e=>`<li>${esc(e.nombre)}</li>`).join('')}</ul><form class="row" id="fTip"><input name="n" placeholder="Nuevo tipo" required style="flex:1"><button>Añadir</button></form></div></div>`}
-  if(cfgTab==='usuarios'){h+=`<p class="mut">Administrador: todo. Técnico: panel, todos los cajeros (marca instalaciones e incidencias) y stock en lectura. Cliente: solo consulta el panel y los cajeros de su entidad, sin poder cambiar nada.</p>
-    <div class="card scroll" style="margin-bottom:16px"><table class="stack"><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Entidad</th><th></th></tr></thead><tbody>
-    ${D.usuarios.map(u=>`<tr><td>${esc(u.nombre)}</td><td>${esc(u.email)}</td><td>${ROL[u.rol]}</td><td>${u.entidad?esc(ENT(u.entidad).nombre):''}</td><td>${u.id!==U.id?`<button class="sm sec" data-a="userDel" data-id="${esc(u.id)}">Quitar</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+  if(cfgTab==='materiales'){const cl=D.clientes.filter(c=>matsOf(c.id).length);
+    h+=`<div class="subtabs">${cl.map(c=>`<button class="${c.id===matCli?'on':''}" data-a="matCli" data-k="${c.id}">${esc(c.nombre)}</button>`).join('')}</div>
+    <div class="card scroll" style="margin-bottom:16px"><table class="stack"><thead><tr><th>Código almacén</th><th>Material</th><th>Mínimo</th><th>Máximo</th><th>No pedir</th></tr></thead><tbody>
+    ${matsOf(matCli).map(m=>`<tr><td>${esc(m.codigo)}</td><td>${esc(m.nombre)}<br><span class="small mut">${esc(m.desc.slice(0,90))}</span></td><td><input type="number" min="0" data-mm="${m.id}" data-f="min" value="${m.min??''}" style="max-width:90px" aria-label="Mínimo"></td><td><input type="number" min="0" data-mm="${m.id}" data-f="max" value="${m.max??''}" style="max-width:90px" aria-label="Máximo"></td><td><input type="checkbox" data-np="${m.id}" ${m.noPedir?'checked':''} aria-label="No pedir"></td></tr>`).join('')}</tbody></table></div>
+    <form class="card form" id="fMat"><label>Código de almacén<input name="codigo" required></label><label>Nombre corto<input name="nombre" required></label><label>Descripción almacén<input name="desc"></label><label>Mínimo<input name="min" type="number" min="0"></label><label>Máximo<input name="max" type="number" min="0"></label><button>Añadir a ${esc(CLI(matCli).nombre)}</button></form>`}
+  if(cfgTab==='clientes'){h+=`<p class="mut">Datos de cada cliente (hoja DS). Se guardan solo en este navegador hasta conectar Supabase.</p>${D.clientes.map(c=>`<form class="card form" data-cf="${c.id}" style="margin-bottom:12px"><label>Nombre<input name="nombre" value="${esc(c.nombre)}"></label><label>NIF<input name="nif" value="${esc(c.nif)}"></label><label>Código cliente<input name="codigo" value="${esc(c.codigo)}"></label><label>Nº contrato<input name="contrato" value="${esc(c.contrato)}"></label><label>Proyecto<input name="proyecto" value="${esc(c.proyecto)}"></label><button>Guardar</button></form>`).join('')}
+    <form class="row card" id="fCli"><input name="n" placeholder="Nuevo cliente" required style="flex:1"><button>Añadir</button></form>`}
+  if(cfgTab==='tipos'){h+=`<div class="card">${D.tipos.map(t=>`<form class="row" data-tf="${t.id}" style="margin-bottom:8px"><input name="n" value="${esc(t.nombre)}" style="flex:1" aria-label="Nombre del tipo"><button class="sec">Renombrar</button></form>`).join('')}<form class="row" id="fTip"><input name="n" placeholder="Nuevo tipo de cajero" required style="flex:1"><button>Añadir</button></form></div>`}
+  if(cfgTab==='motivos'){h+=Object.entries(TSOL).map(([k,t])=>`<div class="card" style="margin-bottom:12px"><h2 style="margin-bottom:8px">${t}</h2>${(D.motivos[k]||[]).map((m,i)=>`<div class="row" style="padding:4px 0;border-bottom:1px solid var(--line)"><span class="grow">${esc(m)}</span><button class="sm sec" data-a="motDel" data-k="${k}" data-i="${i}">Quitar</button></div>`).join('')}<form class="row" data-mf="${k}" style="margin-top:10px"><input name="n" placeholder="Nuevo motivo" required style="flex:1"><button>Añadir</button></form></div>`).join('')}
+  if(cfgTab==='usuarios'){h+=`<p class="mut">Administrador: todo. Técnico: panel, todos los cajeros (marca instalaciones e incidencias) y stock en lectura. Cliente: solo consulta el panel y los cajeros de su cliente.</p>
+    <div class="card scroll" style="margin-bottom:16px"><table class="stack"><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Cliente</th><th></th></tr></thead><tbody>
+    ${D.usuarios.map(u=>`<tr><td>${esc(u.nombre)}</td><td>${esc(u.email)}</td><td>${ROL[u.rol]}</td><td>${u.cliente?esc(CLI(u.cliente).nombre):''}</td><td>${u.id!==U.id?`<button class="sm sec" data-a="userDel" data-id="${esc(u.id)}">Quitar</button>`:''}</td></tr>`).join('')}</tbody></table></div>
     <form class="card form" id="fUser"><label>Nombre<input name="nombre" required></label><label>Email<input name="email" type="email"></label>
     <label>Rol<select name="rol"><option value="tecnico">Técnico</option><option value="cliente">Cliente</option><option value="admin">Administrador</option></select></label>
-    <label>Entidad (clientes)<select name="entidad">${D.entidades.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></label><button>Añadir usuario</button></form>`}
+    <label>Cliente (solo rol cliente)<select name="cliente">${D.clientes.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></label><button>Añadir usuario</button></form>`}
   if(cfgTab==='param'){const c=D.cfg;h+=`<form class="card form" id="fPar">
     <label>Plazo de entrega si aún no hay histórico (días laborables)<input name="plazo" type="number" min="1" value="${c.plazo}"></label>
-    <label>Margen de seguridad (días)<input name="margen" type="number" min="0" value="${c.margen}"></label>
-    <label>Cada pedido cubre (días de consumo)<input name="cobertura" type="number" min="1" value="${c.cobertura}"></label>
+    <label>Margen de seguridad sin mínimo fijado (días)<input name="margen" type="number" min="0" value="${c.margen}"></label>
     <label>Objetivo semanal mínimo<input name="objMin" type="number" min="0" value="${c.objMin}"></label>
     <label>Objetivo semanal máximo<input name="objMax" type="number" min="0" value="${c.objMax}"></label>
-    <label>Email de almacén<input name="emailAlmacen" type="email" value="${esc(c.emailAlmacen)}"></label><label>Nombre en el informe<input name="empresa" value="${esc(c.empresa||'')}"></label><button>Guardar</button></form>
-    <div class="card" style="margin-top:16px"><h2>Logo del informe</h2><p class="small mut">Por defecto sale el logo de Prosegur Security. Si subes otro, se usa ese en el informe impreso o en PDF.</p>${c.logo?`<p><img src="${esc(c.logo)}" alt="Logo actual" style="max-height:60px;max-width:240px;background:#fff;padding:6px;border-radius:6px"></p>`:''}<div class="row"><input type="file" id="logoIn" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="flex:1 1 220px">${c.logo?'<button class="sec" data-a="logoDel">Quitar logo</button>':''}</div></div>`}
-  if(cfgTab==='datos'){h+=`<div class="card"><h2>Datos</h2><p class="mut">Copia de seguridad del prototipo. Cuando conectemos Supabase, los datos estarán en la base de datos compartida.</p>
+    <label>Dirección de envío habitual<input name="direccion" value="${esc(c.direccion||'')}"></label><button>Guardar</button></form>`}
+  if(cfgTab==='datos'){h+=`<div class="card"><h2>Datos</h2><p class="mut">Copia de seguridad del prototipo. Con Supabase los datos estarán en la base de datos compartida.</p>
     <div class="row"><button data-a="expJSON">Descargar copia</button><button class="sec" data-a="impJSON">Cargar copia</button><button class="sec" data-a="reset">${resetArm?'Pulsa otra vez para confirmar':'Volver a los datos de ejemplo'}</button></div></div>`}
   $('#view').innerHTML=h;
-  const on=(id,fn)=>{const f=$(id);if(f)f.onsubmit=ev=>{ev.preventDefault();fn(Object.fromEntries(new FormData(ev.target)),ev.target);save();vConfig()}};
-  on('#fKit',f=>{const items=D.elementos.map(e=>({el:e.id,qty:Math.round(Number(f[e.id])||0)})).filter(i=>i.qty>0);let k=kitOf(kitSel.e,kitSel.t);if(!k){k={id:kitSel.e+'-'+kitSel.t,entidad:kitSel.e,tipo:kitSel.t,items:[]};D.kits.push(k)}k.items=items;toast('Kit guardado')});
-  on('#fEl',f=>{const id=uid('P');D.elementos.push({id,codigo:f.codigo.trim(),nombre:f.nombre.trim(),min:null});const q=Math.round(Number(f.st)||0);if(q)D.movs.push({id:uid('m'),f:today(),el:id,q,t:'entrada',ref:'Stock inicial',u:U.nombre});toast('Elemento añadido')});
-  on('#fEnt',f=>{D.entidades.push({id:uid('E'),nombre:f.n.trim()});toast('Entidad añadida')});
-  on('#fTip',f=>{D.tipos.push({id:uid('T'),nombre:f.n.trim()});toast('Tipo añadido')});
-  on('#fUser',f=>{D.usuarios.push({id:uid('u'),nombre:f.nombre.trim(),email:f.email.trim(),rol:f.rol,entidad:f.rol==='cliente'?f.entidad:undefined});toast('Usuario añadido')});
-  on('#fPar',f=>{for(const k of['plazo','margen','cobertura','objMin','objMax'])D.cfg[k]=Math.max(0,Number(f[k])||0);D.cfg.emailAlmacen=f.emailAlmacen.trim();D.cfg.empresa=f.empresa.trim();toast('Parámetros guardados')});
-  if($('#logoIn'))$('#logoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1.5e6)return toast('El logo pesa demasiado (máx. 1,5 MB)');const rd=new FileReader();rd.onload=()=>{D.cfg.logo=rd.result;save();toast('Logo guardado');vConfig()};rd.readAsDataURL(f)};
-  document.querySelectorAll('[data-min]').forEach(i=>i.onchange=()=>{const e=E(i.dataset.min);e.min=i.value===''?null:Math.max(0,Math.round(Number(i.value)));save();toast('Punto de pedido actualizado')});
+  const on=(f,fn)=>{if(f)f.onsubmit=ev=>{ev.preventDefault();fn(Object.fromEntries(new FormData(ev.target)),ev.target);save();vConfig()}};
+  on($('#fKit'),f=>{const items=matsOf(kitSel.c).map(m=>({m:m.id,qty:Math.round(+f[m.id]||0)})).filter(i=>i.qty>0);let k=kitOf(kitSel.c,kitSel.t);if(!k){k={cliente:kitSel.c,tipo:kitSel.t,items:[]};D.kits.push(k)}k.items=items;toast('Kit guardado')});
+  on($('#fMat'),f=>{const num=v=>v===''||v==null?null:Math.max(0,Math.round(+v));D.materiales.push({id:uid('M'),clientes:[matCli],codigo:f.codigo.trim(),nombre:f.nombre.trim(),desc:(f.desc||f.nombre).trim(),dist:'',ud:null,pres:'',min:num(f.min),max:num(f.max),noPedir:false});toast('Material añadido')});
+  document.querySelectorAll('[data-cf]').forEach(fm=>on(fm,f=>{Object.assign(D.clientes.find(c=>c.id===fm.dataset.cf),{nombre:f.nombre.trim(),nif:f.nif.trim(),codigo:f.codigo.trim(),contrato:f.contrato.trim(),proyecto:f.proyecto.trim()});toast('Cliente guardado')}));
+  on($('#fCli'),f=>{D.clientes.push({id:uid('CL'),nombre:f.n.trim(),nif:'',codigo:'',contrato:'',proyecto:''});toast('Cliente añadido')});
+  document.querySelectorAll('[data-tf]').forEach(fm=>on(fm,f=>{D.tipos.find(t=>t.id===fm.dataset.tf).nombre=f.n.trim();toast('Tipo renombrado')}));
+  on($('#fTip'),f=>{D.tipos.push({id:uid('T'),nombre:f.n.trim()});toast('Tipo añadido')});
+  document.querySelectorAll('[data-mf]').forEach(fm=>on(fm,f=>{(D.motivos[fm.dataset.mf]=D.motivos[fm.dataset.mf]||[]).push(f.n.trim().toUpperCase());toast('Motivo añadido')}));
+  on($('#fUser'),f=>{D.usuarios.push({id:uid('u'),nombre:f.nombre.trim(),email:f.email.trim(),rol:f.rol,cliente:f.rol==='cliente'?f.cliente:undefined});toast('Usuario añadido')});
+  on($('#fPar'),f=>{for(const k of['plazo','margen','objMin','objMax'])D.cfg[k]=Math.max(0,+f[k]||0);D.cfg.direccion=f.direccion.trim();toast('Parámetros guardados')});
+  document.querySelectorAll('[data-mm]').forEach(i=>i.onchange=()=>{MAT(i.dataset.mm)[i.dataset.f]=i.value===''?null:Math.max(0,Math.round(+i.value));save();toast('Guardado')});
+  document.querySelectorAll('[data-np]').forEach(i=>i.onchange=()=>{MAT(i.dataset.np).noPedir=i.checked;save();toast('Guardado')});
 }
-let resetArm=false;
 
 /* ---------- exportar ---------- */
-function dl(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function dlBlob(name,b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
 const csvC=v=>{const s=String(v??'');return/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-function csv(k){let rows;
-  if(k==='cajeros')rows=[['Código','Entidad','Tipo','Dirección','Localidad','Estado','Instalados','Total','Incidencia','Fecha fin']].concat((U.rol==='cliente'?myCaj():pEnt&&view==='panel'?D.cajeros.filter(c=>c.entidad===pEnt):D.cajeros).map(c=>{const s=estCaj(c);return[c.codigo,ENT(c.entidad).nombre,TIP(c.tipo).nombre,c.direccion,c.localidad,EST[s.est][0],s.i,s.n,s.inc?'Sí':'',fd(s.fin)]}));
-  if(k==='stock')rows=[['Código','Elemento','Stock','En camino','Consumo/día','Punto de pedido','Cobertura (días)','Estado']].concat(D.elementos.map(e=>{const s=info(e.id);return[e.codigo,e.nombre,s.st,s.ec,n1(s.c),s.pp,isFinite(s.cob)?n1(s.cob):'',STK[s.estado][0]]}));
-  if(k==='movs')rows=[['Fecha','Código','Elemento','Cantidad','Tipo','Referencia','Usuario']].concat(D.movs.map(m=>[fd(m.f),E(m.el).codigo,E(m.el).nombre,m.q,m.t,m.ref,m.u]));
-  dl(`${k}_${today()}.csv`,'﻿'+rows.map(r=>r.map(csvC).join(';')).join('\r\n'),'text/csv;charset=utf-8');}
+function csv(k){let rows;const cajs=U.rol==='cliente'?myCaj():pEnt?D.cajeros.filter(c=>c.cliente===pEnt):D.cajeros;
+  if(k==='cajeros')rows=[['ATM','Cliente','Tipo','Estado cajero','Dirección','Localidad','Estado','Instalados','Total','Incidencia','Solicitud material','Fecha fin']].concat(cajs.map(c=>{const s=estCaj(c);return[c.codigo,CLI(c.cliente).nombre,TIP(c.tipo).nombre,c.estado,c.direccion,c.localidad,EST[s.est][0],s.i,s.n,s.inc?'Sí':'',c.envio||'',fd(s.fin)]}));
+  if(k==='stock')rows=[['Cliente','Código almacén','Material','Stock','En camino','Necesidad','Saldo','Mínimo','Máximo','Estado']].concat(cliConCaj().flatMap(c=>relevantes(c.id).map(m=>{const s=info(c.id,m.id);return[c.nombre,m.codigo,m.nombre,s.st,s.ec,s.nec,s.saldo,m.min??'',m.max??'',STK[s.estado][0]]})));
+  if(k==='movs')rows=[['Fecha','Cliente','Código','Material','Cantidad','Tipo','Referencia','Usuario']].concat(D.movs.map(m=>[fd(m.f),CLI(m.cli).nombre,MAT(m.m).codigo,MAT(m.m).nombre,m.q,m.t,m.ref,m.u]));
+  dlBlob(`${k}_${today()}.csv`,new Blob(['﻿'+rows.map(r=>r.map(csvC).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}))}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',ev=>{
-  const b=ev.target.closest('[data-a]');if(!b){if(ev.target.id==='drawer'){closeD();}return}
-  const a=b.dataset.a,c=openCaj&&D.cajeros.find(x=>x.id===openCaj),x=c&&b.dataset.el&&c.elems.find(y=>y.el===b.dataset.el);
+  const b=ev.target.closest('[data-a]');if(!b){if(ev.target.id==='drawer')closeD();return}
+  const a=b.dataset.a,c=openCaj&&D.cajeros.find(x=>x.id===openCaj),x=c&&b.dataset.el&&c.elems.find(y=>y.m===b.dataset.el);
+  const E=id=>D.envios.find(s=>s.id===id),P=id=>D.pedidos.find(s=>s.id===id);
   switch(a){
     case'login':setUser(D.usuarios.find(u=>u.id===b.dataset.id));route();break;
     case'logout':setUser(null);closeD();render();break;
@@ -452,35 +510,51 @@ document.addEventListener('click',ev=>{
     case'more':fil.lim+=60;vCajeros();break;
     case'newCaj':newCajForm();break;
     case'cancelCaj':$('#newCajBox').innerHTML='';break;
-    case'inst':if(x&&install(c,x,$('#sn-'+x.el)?.value.trim())){save();toast(E(x.el).nombre+' instalado');incOpen=null;render()}break;
-    case'instAll':{let n=0,f=0;for(const y of c.elems)if(y.estado!=='instalado'){if(stock(y.el)>=y.qty){install(c,y,'');n++}else f++}save();toast(n+' elementos instalados'+(f?` · ${f} sin stock`:''));render();break}
-    case'inc':incOpen=x.el;drawer(openCaj);break;
-    case'incOk':{const t=$('#incN').value.trim();if(!t)return toast('Escribe qué pasa');x.estado='incidencia';x.nota=t;x.fecha=today();x.usuario=U.nombre;incOpen=null;save();render();break}
-    case'undo':if(x.estado==='instalado')D.movs.push({id:uid('m'),f:today(),el:x.el,q:x.qty,t:'devolución',ref:c.codigo,u:U.nombre});Object.assign(x,{estado:'pendiente',fecha:null,usuario:null,serie:'',nota:''});save();render();break;
+    case'inst':Object.assign(x,{estado:'instalado',fecha:today(),usuario:U.nombre,serie:$('#sn-'+x.m)?.value.trim()||x.serie,nota:''});save();toast(MAT(x.m).nombre+' instalado');render();break;
+    case'instAll':{let n=0;for(const y of c.elems)if(y.estado!=='instalado'){Object.assign(y,{estado:'instalado',fecha:today(),usuario:U.nombre,nota:''});n++}save();toast(n+' elementos instalados');render();break}
+    case'inc':incOpen=x.m;drawer(openCaj);break;
+    case'incOk':{const t=$('#incN').value.trim();if(!t)return toast('Escribe qué pasa');Object.assign(x,{estado:'incidencia',nota:t,fecha:today(),usuario:U.nombre});incOpen=null;save();render();break}
+    case'undo':Object.assign(x,{estado:'pendiente',fecha:null,usuario:null,serie:'',nota:''});save();render();break;
+    case'envNew':newEnv();vEnvios();break;
+    case'envX':env=null;vEnvios();break;
+    case'envAll':env.sel=D.cajeros.filter(c=>c.cliente===env.cliente&&!c.envio&&estCaj(c).est!=='completado').map(c=>c.id);env.manual=false;recalcItems();vEnvios();break;
+    case'envNone':env.sel=[];env.manual=false;recalcItems();vEnvios();break;
+    case'envDel':env.items.splice(+b.dataset.i,1);env.manual=true;vEnvios();break;
+    case'envCreate':{if(!env.sel.length)return toast('Marca al menos un cajero');const items=env.items.filter(i=>i.qty>0);if(!items.length)return toast('No hay material en la solicitud');
+      const n=D.envios.reduce((m,s)=>Math.max(m,parseInt(s.id.slice(1))||0),0)+1,id='E'+String(n).padStart(3,'0');
+      D.envios.push({id,fecha:today(),tipo:env.tipo,cliente:env.cliente,cajeros:[...env.sel],ds:env.ds,estadoCaj:env.estadoCaj,direccion:env.direccion,responsable:env.responsable,motivo:env.motivo,items,estado:'preparada',fechaEnvio:null,usuario:U.nombre});
+      env.sel.forEach(cid=>{const cj=D.cajeros.find(y=>y.id===cid);if(cj)cj.envio=id});env=null;save();toast('Solicitud '+id+' creada. Descarga el Excel y envíalo.');vEnvios();break}
+    case'envXls':excelEnvio(E(b.dataset.id));break;
+    case'envSend':{const s=E(b.dataset.id);const falta=s.items.filter(i=>stock(s.cliente,i.m)<i.qty);
+      if(falta.length&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Falta stock: pulsa otra vez para enviar igualmente';return toast('Sin stock suficiente de: '+falta.map(i=>MAT(i.m).nombre).join(', '))}
+      s.estado='enviada';s.fechaEnvio=today();for(const i of s.items)D.movs.push({id:uid('m'),f:today(),cli:s.cliente,m:i.m,q:-i.qty,t:'salida',ref:s.id,u:U.nombre});save();toast('Material descontado del stock');vEnvios();break}
+    case'envRm':{const s=E(b.dataset.id);D.cajeros.forEach(cj=>{if(cj.envio===s.id)cj.envio=null});D.envios=D.envios.filter(y=>y!==s);save();vEnvios();break}
+    case'stkCli':stkCli=b.dataset.k;adjOpen=null;vStock();break;
     case'adj':adjOpen=adjOpen===b.dataset.el?null:b.dataset.el;vStock();break;
     case'adjX':adjOpen=null;vStock();break;
-    case'mkSol':newDraft();location.hash='solicitudes';if(view==='solicitudes')vSol();break;
-    case'solNew':newDraft();vSol();break;
-    case'solX':draft=null;vSol();break;
-    case'solPed':{const s=D.solicitudes.find(y=>y.id===b.dataset.id);s.estado='pedida';s.fechaPedida=today();save();vSol();break}
-    case'solRec':{const s=D.solicitudes.find(y=>y.id===b.dataset.id),f=$('#rd-'+s.id).value||today();if(f<s.fecha)return toast('La fecha no puede ser anterior a la solicitud');
-      s.estado='recibida';s.fechaRecibida=f;s.fechaPedida=s.fechaPedida||s.fecha;for(const i of s.items)D.movs.push({id:uid('m'),f,el:i.el,q:i.qty,t:'entrada',ref:s.id,u:U.nombre});save();toast('Material sumado al stock');vSol();break}
-    case'solCopy':{const s=D.solicitudes.find(y=>y.id===b.dataset.id);navigator.clipboard.writeText(solText(s)).then(()=>toast('Texto copiado'),()=>toast('No se pudo copiar'));break}
+    case'pedNew':newPed(view==='stock'?stkCli:'CARDTRONICS');if(view!=='pedidos')location.hash='pedidos';else vPedidos();break;
+    case'pedX':ped=null;vPedidos();break;
+    case'pedSave':{const p=P(b.dataset.id);p.pr=$('#pr-'+p.id).value.trim();p.po=$('#po-'+p.id).value.trim();p.ubic=$('#ub-'+p.id).value.trim();if(p.po&&p.estado==='solicitado'){p.estado='pedido';p.fechaPedido=today()}save();toast('Datos guardados');vPedidos();break}
+    case'pedRec':{const p=P(b.dataset.id),f=$('#rd-'+p.id).value||today();if(f<p.fecha)return toast('La fecha no puede ser anterior al pedido');
+      p.pr=$('#pr-'+p.id).value.trim();p.po=$('#po-'+p.id).value.trim();p.ubic=$('#ub-'+p.id).value.trim();p.estado='recibido';p.fechaRecibido=f;for(const i of p.items)D.movs.push({id:uid('m'),f,cli:p.cliente,m:i.m,q:i.qty,t:'entrada',ref:p.id,u:U.nombre});save();toast('Material sumado al stock');vPedidos();break}
+    case'pedCopy':navigator.clipboard.writeText(pedText(P(b.dataset.id))).then(()=>toast('Texto copiado'),()=>toast('No se pudo copiar'));break;
     case'cfgTab':cfgTab=b.dataset.k;resetArm=false;vConfig();break;
-    case'kitSel':kitSel={e:b.dataset.e,t:b.dataset.t};vConfig();break;
+    case'kitSel':kitSel={c:b.dataset.c,t:b.dataset.t};vConfig();break;
+    case'matCli':matCli=b.dataset.k;vConfig();break;
+    case'motDel':D.motivos[b.dataset.k].splice(+b.dataset.i,1);save();vConfig();break;
     case'userDel':D.usuarios=D.usuarios.filter(u=>u.id!==b.dataset.id);save();vConfig();break;
-    case'expJSON':dl(`control-cajeros_${today()}.json`,JSON.stringify(D),'application/json');break;
+    case'expJSON':dlBlob(`control-cajeros_${today()}.json`,new Blob([JSON.stringify(D)],{type:'application/json'}));break;
     case'impJSON':$('#fileImp').click();break;
     case'reset':if(!resetArm){resetArm=true;vConfig();break}resetArm=false;D=genDemo();save();setUser(D.usuarios[0]);toast('Datos de ejemplo restaurados');render();break;
     case'print':window.print();break;
-    case'logoDel':delete D.cfg.logo;save();vConfig();break;
     case'csv':csv(b.dataset.k);break;
   }
 });
-$('#fileImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.cajeros||!d.elementos)throw 0;D=d;save();toast('Copia cargada');render()}catch(_){toast('Ese archivo no es una copia válida')}e.target.value=''};
+$('#fileImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.cajeros||!d.materiales)throw 0;D=d;save();toast('Copia cargada');render()}catch(_){toast('Ese archivo no es una copia válida')}e.target.value=''};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openCaj)closeD()});
 window.addEventListener('hashchange',()=>{closeD();route()});
 load();route();
+
 }
 </script>
 </body>
