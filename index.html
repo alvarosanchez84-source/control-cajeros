@@ -27,7 +27,7 @@ input,select,textarea{background:var(--card);border:1.5px solid var(--line);bord
 .c-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.c-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.c-acc{background:color-mix(in srgb,var(--acc) 45%,transparent);color:var(--ink)}.c-hot{background:color-mix(in srgb,var(--hot) 16%,transparent);color:var(--hot)}.c-mut{background:color-mix(in srgb,var(--mut) 16%,transparent);color:var(--mut)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
-@media print{header nav,.noprint,#drawer,#toast{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid}}
+.phead{display:none}@media print{header,.demo,.noprint,#drawer,#toast{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid}.phead{display:flex!important;align-items:center;gap:18px;border-bottom:4px solid #ffd100;padding-bottom:12px;margin-bottom:18px}.phead img{max-height:56px;max-width:220px}main{padding-top:0}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -167,12 +167,12 @@ function genDemo(){
   }
   solicitudes.push({id:'S112',fecha:addWd(T,-1),estado:'pedida',fechaPedida:addWd(T,-1),fechaRecibida:null,items:[{el:'P04',qty:Math.round(wk('P04'))}],usuario:'Álvaro Sánchez'});
   movs.sort((a,b)=>a.f.localeCompare(b.f));
-  return{v:1,entidades,tipos,elementos,kits,usuarios,cajeros,movs,solicitudes,cfg:{plazo:3,margen:2,cobertura:10,objMin:15,objMax:17,emailAlmacen:'almacen@empresa.es'}};
+  return{v:1,entidades,tipos,elementos,kits,usuarios,cajeros,movs,solicitudes,cfg:{plazo:3,margen:2,cobertura:10,objMin:15,objMax:17,emailAlmacen:'almacen@empresa.es',empresa:'Prosegur Security'}};
 }
 
 /* ---------- almacenamiento (se sustituirá por Supabase) ---------- */
 const KEY='controlCajeros_v1';let D=null,U=null;
-function load(){try{const s=localStorage.getItem(KEY);if(s)D=JSON.parse(s)}catch(e){}if(!D)D=genDemo();if(!D.usuarios.some(u=>u.rol==='tecnico')){D.usuarios=D.usuarios.filter(u=>u.rol!=='consulta');D.usuarios.push({id:'u6t',nombre:'Carlos Moreno',email:'',rol:'tecnico'},{id:'u7t',nombre:'Iván Herrera',email:'',rol:'tecnico'});save()}try{const u=localStorage.getItem(KEY+'_u');if(u)U=D.usuarios.find(x=>x.id===u)||null}catch(e){}}
+function load(){try{const s=localStorage.getItem(KEY);if(s)D=JSON.parse(s)}catch(e){}if(!D)D=genDemo();if(D.cfg.empresa==null){D.cfg.empresa='Prosegur Security';save()}if(!D.usuarios.some(u=>u.rol==='tecnico')){D.usuarios=D.usuarios.filter(u=>u.rol!=='consulta');D.usuarios.push({id:'u6t',nombre:'Carlos Moreno',email:'',rol:'tecnico'},{id:'u7t',nombre:'Iván Herrera',email:'',rol:'tecnico'});save()}try{const u=localStorage.getItem(KEY+'_u');if(u)U=D.usuarios.find(x=>x.id===u)||null}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 function setUser(u){U=u;try{u?localStorage.setItem(KEY+'_u',u.id):localStorage.removeItem(KEY+'_u')}catch(e){}}
 
@@ -224,18 +224,24 @@ function renderLogin(){
 
 /* ---------- panel ejecutivo ---------- */
 function weeks(n){const M=monday(today());return Array.from({length:n},(_,i)=>addDays(M,-7*(n-1-i)))}
+let pEnt='';
 function vPanel(){
-  const cs=myCaj(),es=cs.map(c=>({c,...estCaj(c)}));
+  const entSel=U.rol==='cliente'?U.entidad:pEnt;
+  const cs=entSel?D.cajeros.filter(c=>c.entidad===entSel):D.cajeros,es=cs.map(c=>({c,...estCaj(c)}));
   const tot=cs.length,comp=es.filter(x=>x.est==='completado').length,cur=es.filter(x=>x.est==='encurso').length,pen=tot-comp-cur,inc=es.filter(x=>x.inc).length;
   const W=weeks(12),wl=W.map(w=>es.filter(x=>x.fin&&monday(x.fin)===w).length);
   const last=wl[10],avg4=(wl[7]+wl[8]+wl[9]+wl[10])/4,cfg=D.cfg;
   const inOk=last>=cfg.objMin;const ritmo=avg4>0?Math.ceil(pen/avg4):null;
-  const admin=U.rol!=='cliente';
+  const admin=U.rol!=='cliente'&&!entSel;const codes=new Set(cs.map(c=>c.codigo));
   const st=admin?D.elementos.map(e=>info(e.id)):[];const bajos=st.filter(s=>s.estado==='bajo'||s.estado==='agotado');
-  const elw=W.map(w=>{const we=addDays(w,7);let q=0;for(const m of D.movs)if(m.t==='salida'&&m.f>=w&&m.f<we&&(!admin||true)&&(U.rol!=='cliente'||cs.some(c=>c.codigo===m.ref)))q-=m.q;return q});
-  const title=`La semana pasada se completaron ${last} cajeros${inOk?', dentro del objetivo':', por debajo del objetivo'} de ${cfg.objMin}-${cfg.objMax}`;
+  const elw=W.map(w=>{const we=addDays(w,7);let q=0;for(const m of D.movs)if(m.t==='salida'&&m.f>=w&&m.f<we&&codes.has(m.ref))q-=m.q;return q});
+  const cj=n=>n===1?'1 cajero':n+' cajeros';
+  const title=entSel?`La semana pasada se ${last===1?'completó':'completaron'} ${cj(last)} de ${ENT(entSel).nombre}`:`La semana pasada se completaron ${last} cajeros${inOk?', dentro del objetivo':', por debajo del objetivo'} de ${cfg.objMin}-${cfg.objMax}`;
+  const cfg2=D.cfg;
   $('#view').innerHTML=`
-  <section class="hero"><p class="mut" style="margin:0">${U.rol==='cliente'?esc(ENT(U.entidad).nombre)+' · ':''}Informe a ${fdl(today())}</p><h1>${esc(title)}</h1>
+  ${U.rol!=='cliente'?`<div class="toolbar noprint"><label style="flex:1 1 220px">Informe de<select id="pEnt"><option value="">Todas las entidades</option>${D.entidades.map(e=>`<option value="${e.id}" ${pEnt===e.id?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></label><button data-a="print" style="align-self:end">Sacar informe (PDF)</button></div>`:''}
+  <div class="phead"><img src="${esc(cfg2.logo||'logo.jpg')}" alt="Logo"><div><b style="font-size:20px">${esc(cfg2.empresa||'')}</b><br>Informe de instalaciones en cajeros${entSel?' · '+esc(ENT(entSel).nombre):' · Todas las entidades'}<br><span class="small">${fd(today())}</span></div></div>
+  <section class="hero"><p class="mut" style="margin:0">${entSel?esc(ENT(entSel).nombre)+' · ':''}Informe a ${fdl(today())}</p><h1>${esc(title)}</h1>
   <p class="mut" style="margin:0">Media de las últimas 4 semanas: ${n1(avg4)} cajeros/semana.${ritmo?` A este ritmo, los ${pen} pendientes se terminan en unas ${ritmo} semanas.`:''}${admin&&bajos.length?` <b style="color:var(--hot)">${bajos.length} elementos hay que pedirlos ya.</b>`:''}</p></section>
   <div class="kpis">
     <div class="kpi"><span class="small mut">Completados</span><big>${comp}</big><span class="small mut">${tot?Math.round(comp/tot*100):0}% de ${tot}</span></div>
@@ -246,7 +252,7 @@ function vPanel(){
     <div class="kpi"><span class="small mut">Plazo real de reposición</span><big>${n1(plazoReal())}</big><span class="small mut">días laborables</span></div>`:''}
   </div>
   <div class="grid2">
-    <div class="card"><h2>Cajeros completados por semana</h2><p class="sub small mut">Últimas 12 semanas. Franja: objetivo ${cfg.objMin}-${cfg.objMax}.</p><svg class="svgc" id="ch1" role="img" aria-label="Cajeros completados por semana"></svg></div>
+    <div class="card"><h2>Cajeros completados por semana</h2><p class="sub small mut">Últimas 12 semanas.${entSel?'':` Franja: objetivo ${cfg.objMin}-${cfg.objMax}.`}</p><svg class="svgc" id="ch1" role="img" aria-label="Cajeros completados por semana"></svg></div>
     <div class="card"><h2>Avance por entidad</h2><p class="sub small mut">Cajeros completados, en curso y pendientes.</p><div id="ch2"></div>
     <div class="legend"><span style="--c:var(--ok)">Completado</span><span style="--c:var(--acc)">En curso</span><span style="--c:color-mix(in srgb,var(--mut) 35%,transparent)">Pendiente</span></div></div>
   </div>
@@ -258,14 +264,16 @@ function vPanel(){
   <table class="stack"><thead><tr><th>Elemento</th><th class="n">Stock</th><th class="n">En camino</th><th class="n">Consumo/día</th><th class="n">Cobertura</th><th>Se agota</th><th>Estado</th></tr></thead><tbody>
   ${[...st].sort((a,b)=>a.cob-b.cob).map(s=>`<tr><td>${esc(s.e.nombre)}</td><td class="n">${s.st}</td><td class="n">${s.ec||''}</td><td class="n">${n1(s.c)}</td><td class="n">${isFinite(s.cob)?n1(s.cob)+' d':'—'}</td><td>${s.agota?fd(s.agota):'—'}</td><td>${chip(STK[s.estado])}</td></tr>`).join('')}
   </tbody></table></div>`:''}
-  <div class="row noprint"><button data-a="print">Imprimir o guardar PDF</button><button class="sec" data-a="csv" data-k="cajeros">Exportar cajeros (Excel)</button>${admin?'<button class="sec" data-a="csv" data-k="stock">Exportar stock (Excel)</button><button class="sec" data-a="csv" data-k="movs">Exportar movimientos (Excel)</button>':''}</div>`;
-  const ents=U.rol==='cliente'?[ENT(U.entidad)]:D.entidades;
+  ${entSel?`<div class="card scroll" style="margin-bottom:16px"><h2>Detalle de cajeros</h2><p class="sub small mut">${cs.length} cajeros de ${esc(ENT(entSel).nombre)}.</p><table class="stack"><thead><tr><th>Código</th><th>Localidad</th><th>Tipo</th><th>Estado</th><th class="n">Elementos</th><th>Fin</th></tr></thead><tbody>${[...es].sort((a,b)=>a.c.codigo.localeCompare(b.c.codigo)).map(x=>`<tr><td>${esc(x.c.codigo)}</td><td>${esc(x.c.localidad)}</td><td>${esc(TIP(x.c.tipo).nombre)}</td><td>${chip(EST[x.est])}${x.inc?' '+chip(['Incidencia','c-warn']):''}</td><td class="n">${x.i}/${x.n}</td><td>${fd(x.fin)}</td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="row noprint"><button data-a="print">Sacar informe (PDF)</button><button class="sec" data-a="csv" data-k="cajeros">Exportar cajeros (Excel)</button>${admin?'<button class="sec" data-a="csv" data-k="stock">Exportar stock (Excel)</button><button class="sec" data-a="csv" data-k="movs">Exportar movimientos (Excel)</button>':''}</div>`;
+  if($('#pEnt'))$('#pEnt').onchange=e=>{pEnt=e.target.value;vPanel()};
+  const ents=entSel?[ENT(entSel)]:D.entidades;
   $('#ch2').innerHTML=ents.map(en=>{const xs=es.filter(x=>x.c.entidad===en.id),n=xs.length||1,a=xs.filter(x=>x.est==='completado').length,b=xs.filter(x=>x.est==='encurso').length;
     return`<div class="hb"><span>${esc(en.nombre)}</span><div class="track"><i style="width:${a/n*100}%;background:var(--ok)"></i><i style="width:${b/n*100}%;background:var(--acc)"></i></div><b>${Math.round(a/n*100)}%</b></div>`}).join('');
   if(admin){const mx=Math.max(1,...st.map(s=>Math.max(s.st,s.pp)))*1.1;
     $('#ch3').innerHTML=st.map(s=>`<div class="hb"><span title="${esc(s.e.nombre)}">${esc(s.e.nombre)}</span><div class="track"><i style="width:${Math.max(0,s.st)/mx*100}%;background:${s.estado==='bajo'||s.estado==='agotado'?'var(--warn)':'var(--ink)'}"></i><span class="pp" style="left:${s.pp/mx*100}%"></span></div><b>${isFinite(s.cob)?n1(s.cob)+' d':'—'}</b></div>`).join('')}
   const lab=W.map(w=>fdl(w));
-  const draw=()=>{bars($('#ch1'),lab,wl,[cfg.objMin,cfg.objMax]);if(admin)line($('#ch4'),lab,elw)};
+  const draw=()=>{bars($('#ch1'),lab,wl,entSel?null:[cfg.objMin,cfg.objMax]);if(admin)line($('#ch4'),lab,elw)};
   draw();chartsDraw=draw;
 }
 let chartsDraw=null;
@@ -399,7 +407,8 @@ function vConfig(){
     <label>Cada pedido cubre (días de consumo)<input name="cobertura" type="number" min="1" value="${c.cobertura}"></label>
     <label>Objetivo semanal mínimo<input name="objMin" type="number" min="0" value="${c.objMin}"></label>
     <label>Objetivo semanal máximo<input name="objMax" type="number" min="0" value="${c.objMax}"></label>
-    <label>Email de almacén<input name="emailAlmacen" type="email" value="${esc(c.emailAlmacen)}"></label><button>Guardar</button></form>`}
+    <label>Email de almacén<input name="emailAlmacen" type="email" value="${esc(c.emailAlmacen)}"></label><label>Nombre en el informe<input name="empresa" value="${esc(c.empresa||'')}"></label><button>Guardar</button></form>
+    <div class="card" style="margin-top:16px"><h2>Logo del informe</h2><p class="small mut">Por defecto sale el logo de Prosegur Security. Si subes otro, se usa ese en el informe impreso o en PDF.</p>${c.logo?`<p><img src="${esc(c.logo)}" alt="Logo actual" style="max-height:60px;max-width:240px;background:#fff;padding:6px;border-radius:6px"></p>`:''}<div class="row"><input type="file" id="logoIn" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="flex:1 1 220px">${c.logo?'<button class="sec" data-a="logoDel">Quitar logo</button>':''}</div></div>`}
   if(cfgTab==='datos'){h+=`<div class="card"><h2>Datos</h2><p class="mut">Copia de seguridad del prototipo. Cuando conectemos Supabase, los datos estarán en la base de datos compartida.</p>
     <div class="row"><button data-a="expJSON">Descargar copia</button><button class="sec" data-a="impJSON">Cargar copia</button><button class="sec" data-a="reset">${resetArm?'Pulsa otra vez para confirmar':'Volver a los datos de ejemplo'}</button></div></div>`}
   $('#view').innerHTML=h;
@@ -409,7 +418,8 @@ function vConfig(){
   on('#fEnt',f=>{D.entidades.push({id:uid('E'),nombre:f.n.trim()});toast('Entidad añadida')});
   on('#fTip',f=>{D.tipos.push({id:uid('T'),nombre:f.n.trim()});toast('Tipo añadido')});
   on('#fUser',f=>{D.usuarios.push({id:uid('u'),nombre:f.nombre.trim(),email:f.email.trim(),rol:f.rol,entidad:f.rol==='cliente'?f.entidad:undefined});toast('Usuario añadido')});
-  on('#fPar',f=>{for(const k of['plazo','margen','cobertura','objMin','objMax'])D.cfg[k]=Math.max(0,Number(f[k])||0);D.cfg.emailAlmacen=f.emailAlmacen.trim();toast('Parámetros guardados')});
+  on('#fPar',f=>{for(const k of['plazo','margen','cobertura','objMin','objMax'])D.cfg[k]=Math.max(0,Number(f[k])||0);D.cfg.emailAlmacen=f.emailAlmacen.trim();D.cfg.empresa=f.empresa.trim();toast('Parámetros guardados')});
+  if($('#logoIn'))$('#logoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>1.5e6)return toast('El logo pesa demasiado (máx. 1,5 MB)');const rd=new FileReader();rd.onload=()=>{D.cfg.logo=rd.result;save();toast('Logo guardado');vConfig()};rd.readAsDataURL(f)};
   document.querySelectorAll('[data-min]').forEach(i=>i.onchange=()=>{const e=E(i.dataset.min);e.min=i.value===''?null:Math.max(0,Math.round(Number(i.value)));save();toast('Punto de pedido actualizado')});
 }
 let resetArm=false;
@@ -418,7 +428,7 @@ let resetArm=false;
 function dl(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const csvC=v=>{const s=String(v??'');return/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
 function csv(k){let rows;
-  if(k==='cajeros')rows=[['Código','Entidad','Tipo','Dirección','Localidad','Estado','Instalados','Total','Incidencia','Fecha fin']].concat(myCaj().map(c=>{const s=estCaj(c);return[c.codigo,ENT(c.entidad).nombre,TIP(c.tipo).nombre,c.direccion,c.localidad,EST[s.est][0],s.i,s.n,s.inc?'Sí':'',fd(s.fin)]}));
+  if(k==='cajeros')rows=[['Código','Entidad','Tipo','Dirección','Localidad','Estado','Instalados','Total','Incidencia','Fecha fin']].concat((U.rol==='cliente'?myCaj():pEnt&&view==='panel'?D.cajeros.filter(c=>c.entidad===pEnt):D.cajeros).map(c=>{const s=estCaj(c);return[c.codigo,ENT(c.entidad).nombre,TIP(c.tipo).nombre,c.direccion,c.localidad,EST[s.est][0],s.i,s.n,s.inc?'Sí':'',fd(s.fin)]}));
   if(k==='stock')rows=[['Código','Elemento','Stock','En camino','Consumo/día','Punto de pedido','Cobertura (días)','Estado']].concat(D.elementos.map(e=>{const s=info(e.id);return[e.codigo,e.nombre,s.st,s.ec,n1(s.c),s.pp,isFinite(s.cob)?n1(s.cob):'',STK[s.estado][0]]}));
   if(k==='movs')rows=[['Fecha','Código','Elemento','Cantidad','Tipo','Referencia','Usuario']].concat(D.movs.map(m=>[fd(m.f),E(m.el).codigo,E(m.el).nombre,m.q,m.t,m.ref,m.u]));
   dl(`${k}_${today()}.csv`,'﻿'+rows.map(r=>r.map(csvC).join(';')).join('\r\n'),'text/csv;charset=utf-8');}
@@ -456,6 +466,7 @@ document.addEventListener('click',ev=>{
     case'impJSON':$('#fileImp').click();break;
     case'reset':if(!resetArm){resetArm=true;vConfig();break}resetArm=false;D=genDemo();save();setUser(D.usuarios[0]);toast('Datos de ejemplo restaurados');render();break;
     case'print':window.print();break;
+    case'logoDel':delete D.cfg.logo;save();vConfig();break;
     case'csv':csv(b.dataset.k);break;
   }
 });
