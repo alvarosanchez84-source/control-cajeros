@@ -132,7 +132,7 @@ function genDemo(){
     it.sort((a,b)=>a.el.localeCompare(b.el));kits.push({id:e.id+'-'+t.id,entidad:e.id,tipo:t.id,items:it});
   }
   const usuarios=[{id:'u1',nombre:'Álvaro Sánchez',email:'',rol:'admin'},{id:'u2',nombre:'Marta Gil',email:'',rol:'cliente',entidad:'E1'},{id:'u3',nombre:'Jorge Ruiz',email:'',rol:'cliente',entidad:'E2'},{id:'u4',nombre:'Lucía Pardo',email:'',rol:'cliente',entidad:'E3'},{id:'u5',nombre:'Pedro Vidal',email:'',rol:'cliente',entidad:'E4'},{id:'u6',nombre:'Carlos Moreno',email:'',rol:'tecnico'},{id:'u7',nombre:'Iván Herrera',email:'',rol:'tecnico'}];
-  const cliOf=e=>usuarios.find(u=>u.entidad===e).nombre;
+  const tecs=['Carlos Moreno','Iván Herrera'],cliOf=()=>tecs[Math.floor(r()*2)];
   const locs=['Madrid','Alcalá de Henares','Getafe','Móstoles','Toledo','Talavera de la Reina','Guadalajara','Cuenca','Ciudad Real','Albacete','Badajoz','Cáceres','Mérida','Las Palmas de G.C.','Santa Cruz de Tenerife'];
   const calles=['C/ Mayor','Av. de la Constitución','C/ Real','Plaza de España','C/ Toledo','Av. de Portugal','C/ San Juan','Paseo de la Estación','C/ Alcalá','Av. Juan Carlos I','C/ del Carmen','Ronda Sur'];
   const cajeros=[],used=new Set();
@@ -203,7 +203,7 @@ const kitOf=(e,t)=>D.kits.find(k=>k.entidad===e&&k.tipo===t);
 /* ---------- permisos ---------- */
 const VIEWS=[['panel','Panel'],['cajeros','Cajeros'],['stock','Stock'],['solicitudes','Solicitudes'],['config','Configuración']];
 const canView=v=>U&&(U.rol==='admin'||(U.rol==='tecnico'&&v!=='config'&&v!=='solicitudes')||(U.rol==='cliente'&&(v==='panel'||v==='cajeros')));
-const canAct=c=>U&&(U.rol==='admin'||U.rol==='tecnico'||(U.rol==='cliente'&&U.entidad===c.entidad));
+const canAct=c=>U&&(U.rol==='admin'||U.rol==='tecnico');
 const myCaj=()=>U.rol==='cliente'?D.cajeros.filter(c=>c.entidad===U.entidad):D.cajeros;
 const ROL={admin:'Administrador',tecnico:'Técnico',cliente:'Cliente'};
 
@@ -387,7 +387,7 @@ function vConfig(){
     <form class="card form" id="fEl"><label>Código<input name="codigo" required></label><label>Nombre<input name="nombre" required></label><label>Stock inicial<input name="st" type="number" min="0" value="0"></label><button>Añadir elemento</button></form>`}
   if(cfgTab==='catalogo'){h+=`<div class="grid2"><div class="card"><h2>Entidades</h2><ul>${D.entidades.map(e=>`<li>${esc(e.nombre)}</li>`).join('')}</ul><form class="row" id="fEnt"><input name="n" placeholder="Nueva entidad" required style="flex:1"><button>Añadir</button></form></div>
     <div class="card"><h2>Tipos de cajero</h2><ul>${D.tipos.map(e=>`<li>${esc(e.nombre)}</li>`).join('')}</ul><form class="row" id="fTip"><input name="n" placeholder="Nuevo tipo" required style="flex:1"><button>Añadir</button></form></div></div>`}
-  if(cfgTab==='usuarios'){h+=`<p class="mut">Administrador: todo. Técnico: panel, todos los cajeros (marca instalaciones e incidencias) y stock en lectura. Cliente: panel y solo los cajeros de su entidad, que también puede marcar.</p>
+  if(cfgTab==='usuarios'){h+=`<p class="mut">Administrador: todo. Técnico: panel, todos los cajeros (marca instalaciones e incidencias) y stock en lectura. Cliente: solo consulta el panel y los cajeros de su entidad, sin poder cambiar nada.</p>
     <div class="card scroll" style="margin-bottom:16px"><table class="stack"><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Entidad</th><th></th></tr></thead><tbody>
     ${D.usuarios.map(u=>`<tr><td>${esc(u.nombre)}</td><td>${esc(u.email)}</td><td>${ROL[u.rol]}</td><td>${u.entidad?esc(ENT(u.entidad).nombre):''}</td><td>${u.id!==U.id?`<button class="sm sec" data-a="userDel" data-id="${esc(u.id)}">Quitar</button>`:''}</td></tr>`).join('')}</tbody></table></div>
     <form class="card form" id="fUser"><label>Nombre<input name="nombre" required></label><label>Email<input name="email" type="email"></label>
