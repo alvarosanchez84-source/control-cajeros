@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control de cajeros</title>
+<meta name="claude:search" content="Aplicación de control de instalaciones de elementos de seguridad en cajeros: estado por cajero, kits por entidad y tipo, stock con punto de pedido automático, solicitudes de reposición a almacén e informes ejecutivos con gráficos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e4edf0);--mut:light-dark(#566870,#9db1b9);--card:light-dark(#fff,#122a35);--line:light-dark(#dcdfd3,#28434f);--sea:light-dark(#bfe3ee,#1b4252);--acc:#d6127e;--warn:light-dark(#a8551b,#e8a066);--ok:light-dark(#1d7656,#5fc99f);--bar:#13242e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}h1{font-size:clamp(28px,5vw,44px);font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:17px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;min-height:44px;background:var(--ink);color:var(--bg);font-weight:600}
+button.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}button.acc{background:var(--acc);color:#fff}button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 11px;min-height:44px;width:100%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-size:13px;color:var(--mut);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.mut{color:var(--mut)}.small{font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.c-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.c-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.c-acc{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}.c-mut{background:color-mix(in srgb,var(--mut) 16%,transparent);color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media print{header nav,.noprint,#drawer,#toast{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--ink);color:var(--bg)}
+header .top{display:flex;align-items:center;gap:14px;padding-block:14px}
+header .logo{width:34px;height:34px;flex:none}
+header b{font-size:19px;font-weight:800}
+header .who{margin-left:auto;font-size:14px;text-align:right;line-height:1.2}
+header .who button{background:transparent;color:var(--bg);border:1.5px solid color-mix(in srgb,var(--bg) 40%,transparent);margin-left:8px}
+header nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
+header nav a{flex:none;color:var(--bg);text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:600;white-space:nowrap;opacity:.75}
+header nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+.demo{background:var(--sea);font-size:13px;padding:6px 0}
+</style>
+<header>
+  <div class="wrap top">
+    <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect x="5" y="3" width="24" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="9" y="7" width="16" height="9" rx="1.5" fill="#d6127e"/><rect x="10" y="20" width="14" height="2.4" fill="currentColor"/><rect x="10" y="25" width="9" height="2.4" fill="currentColor"/></svg>
+    <b>Control de cajeros</b>
+    <div class="who" id="who"></div>
+  </div>
+  <div class="wrap"><nav id="nav"></nav></div>
+</header>
+<div class="demo noprint"><div class="wrap">Prototipo con datos de ejemplo guardados en este navegador. Los usuarios y la base de datos compartida llegan al conectar Supabase.</div></div>
+
+<style>
+main{padding-block:26px 60px}
+.hero{display:grid;gap:8px;margin-bottom:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi big{display:block;font-size:34px;font-weight:800;line-height:1.1}
+.kpi.hot big{color:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-bottom:16px}
+.card h2{margin-bottom:4px}.card .sub{margin:0 0 14px}
+.hb{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) auto;gap:8px 12px;align-items:center;margin-bottom:9px;font-size:14px}
+.track{height:20px;background:color-mix(in srgb,var(--mut) 14%,transparent);border-radius:4px;position:relative;display:flex;overflow:visible}
+.track i{display:block;height:100%}
+.track .pp{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--acc);border-radius:2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}
+.svgc{width:100%;height:230px;display:block}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar input,.toolbar select{width:auto;flex:1 1 160px}
+.list{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--ink);font-weight:400;width:100%}
+.it:hover{border-color:var(--ink)}
+.prog{height:6px;border-radius:3px;background:color-mix(in srgb,var(--mut) 18%,transparent);grid-column:1/-1;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok)}
+</style>
+<main class="wrap" id="view"></main>
+
+<style>
+#drawer{position:fixed;inset:0;background:rgba(10,20,26,.45);display:none;z-index:20}
+#drawer.on{display:block}
+#drawer .pane{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:var(--bg);overflow-y:auto;padding:20px 18px 40px;box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+.el{border-bottom:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
+.el .row button{flex:none}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;display:none;z-index:30;max-width:92vw}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}.subtabs button{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.subtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.login{max-width:520px;margin:30px auto;display:grid;gap:10px}
+.login button{text-align:left;display:flex;justify-content:space-between;gap:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:14px 16px}
+</style>
+<div id="drawer"><div class="pane" id="pane"></div></div>
+<div id="toast" role="status"></div>
+<input type="file" id="fileImp" accept=".json" hidden>
+
+<script>
+{
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>ds(new Date());
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const isWd=s=>{const w=pd(s).getDay();return w>0&&w<6};
+const addWd=(s,n)=>{let d=s,k=0,st=n<0?-1:1;while(k<Math.abs(n)){d=addDays(d,st);if(isWd(d))k++}return d};
+const wdBetween=(a,b)=>{let n=0,d=a;while(d<b){d=addDays(d,1);if(isWd(d))n++}return n};
+const monday=s=>{const w=pd(s).getDay();return addDays(s,-((w+6)%7))};
+const fd=s=>s?pd(s).toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'2-digit'}):'';
+const fdl=s=>pd(s).toLocaleDateString('es-ES',{day:'numeric',month:'short'});
+const n1=x=>(Math.round(x*10)/10).toLocaleString('es-ES');
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3200)}
+
+/* ---------- datos de ejemplo ---------- */
+function genDemo(){
+  const r=rng(11),pick=a=>a[Math.floor(r()*a.length)],ri=(a,b)=>a+Math.floor(r()*(b-a+1));
+  const T=today(),M=monday(T);
+  const entidades=[{id:'E1',nombre:'Banco Norte',pre:'BN'},{id:'E2',nombre:'Caja Centro',pre:'CC'},{id:'E3',nombre:'Banco Atlántico',pre:'BA'},{id:'E4',nombre:'Caja Rural Sur',pre:'CR'}];
+  const tipos=[{id:'T1',nombre:'Fachada'},{id:'T2',nombre:'Vestíbulo'},{id:'T3',nombre:'Desplazado'}];
+  const elementos=[['P01','SIS-200','Sensor sísmico'],['P02','MAG-10','Contacto magnético de puerta'],['P03','GAS-AX','Detector antiexplosión de gas'],['P04','CAM-IP4','Cámara IP 4 MP'],['P05','NVR-8','Grabador NVR 8 canales'],['P06','SIR-IN','Sirena interior'],['P07','ASK-3','Módulo anti-skimming'],['P08','CEN-16','Central de alarma'],['P09','TER-90','Detector térmico de corte'],['P10','ANC-PL','Placa de anclaje antiarranque']].map(([id,codigo,nombre])=>({id,codigo,nombre,min:null}));
+  const kits=[];
+  for(const e of entidades)for(const t of tipos){
+    const it=[{el:'P01',qty:1},{el:'P02',qty:t.id==='T1'?1:2},{el:'P04',qty:ri(1,2)},{el:'P08',qty:1}];
+    const ex=[['P03',.6],['P05',.5],['P06',.7],['P07',t.id==='T1'?.95:.5],['P09',.4],['P10',t.id==='T3'?.85:.3]];
+    for(const[el,p]of ex)if(r()<p)it.push({el,qty:1});
+    it.sort((a,b)=>a.el.localeCompare(b.el));kits.push({id:e.id+'-'+t.id,entidad:e.id,tipo:t.id,items:it});
+  }
+  const usuarios=[{id:'u1',nombre:'Álvaro Sánchez',email:'',rol:'admin'},{id:'u2',nombre:'Marta Gil',email:'',rol:'cliente',entidad:'E1'},{id:'u3',nombre:'Jorge Ruiz',email:'',rol:'cliente',entidad:'E2'},{id:'u4',nombre:'Lucía Pardo',email:'',rol:'cliente',entidad:'E3'},{id:'u5',nombre:'Pedro Vidal',email:'',rol:'cliente',entidad:'E4'},{id:'u6',nombre:'Dirección de operaciones',email:'',rol:'consulta'}];
+  const cliOf=e=>usuarios.find(u=>u.entidad===e).nombre;
+  const locs=['Madrid','Alcalá de Henares','Getafe','Móstoles','Toledo','Talavera de la Reina','Guadalajara','Cuenca','Ciudad Real','Albacete','Badajoz','Cáceres','Mérida','Las Palmas de G.C.','Santa Cruz de Tenerife'];
+  const calles=['C/ Mayor','Av. de la Constitución','C/ Real','Plaza de España','C/ Toledo','Av. de Portugal','C/ San Juan','Paseo de la Estación','C/ Alcalá','Av. Juan Carlos I','C/ del Carmen','Ronda Sur'];
+  const cajeros=[],used=new Set();
+  for(let i=0;i<230;i++){
+    const e=pick(entidades),t=r()<.5?tipos[0]:r()<.6?tipos[1]:tipos[2];
+    let cod;do{cod=e.pre+'-'+ri(1000,9999)}while(used.has(cod));used.add(cod);
+    const k=kits.find(x=>x.entidad===e.id&&x.tipo===t.id);
+    cajeros.push({id:'C'+i,codigo:cod,entidad:e.id,tipo:t.id,direccion:pick(calles)+', '+ri(1,140),localidad:pick(locs),alta:addDays(M,-ri(85,110)),elems:k.items.map(x=>({el:x.el,qty:x.qty,estado:'pendiente',fecha:null,usuario:null,serie:'',nota:''}))});
+  }
+  const movs=[];let idx=0;
+  const inst=(c,el,d)=>{el.estado='instalado';el.fecha=d;el.usuario=cliOf(c.entidad);movs.push({id:uid('m'),f:d,el:el.el,q:-el.qty,t:'salida',ref:c.codigo,u:el.usuario})};
+  const days=w=>[0,1,2,3,4].map(k=>addDays(w,k));
+  for(let w=11;w>=1;w--){const ws=addDays(M,-7*w),n=ri(14,18);for(let k=0;k<n;k++){const c=cajeros[idx++],d=pick(days(ws));c.elems.forEach(el=>inst(c,el,d))}}
+  const cw=days(M).filter(d=>d<=T);const ncw=Math.round(cw.length*3.2);
+  for(let k=0;k<ncw;k++){const c=cajeros[idx++],d=pick(cw);c.elems.forEach(el=>inst(c,el,d))}
+  const notas=['Sin acceso al cuarto técnico','Falta toma de corriente','Cliente pide cambiar ubicación'];
+  for(let k=0;k<14;k++){const c=cajeros[idx++];const m=ri(1,c.elems.length-1);c.elems.slice(0,m).forEach(el=>inst(c,el,addWd(T,-ri(0,4))));if(k<3){const x=c.elems[m];x.estado='incidencia';x.fecha=addWd(T,-ri(0,3));x.usuario=cliOf(c.entidad);x.nota=notas[k]}}
+  const sal={};for(const m of movs)sal[m.el]=(sal[m.el]||0)-m.q;
+  const wk=el=>(sal[el]||0)/12;
+  const solicitudes=[],ent={};
+  for(let w=11;w>=1;w--){
+    const f=addDays(M,-7*w),fr=addWd(f,ri(2,3));
+    const items=elementos.map(e=>({el:e.id,qty:Math.max(0,Math.round(wk(e.id)*(.85+r()*.3)))})).filter(x=>x.qty>0);
+    solicitudes.push({id:'S'+(100+12-w),fecha:f,estado:'recibida',fechaPedida:addWd(f,1),fechaRecibida:fr,items,usuario:'Álvaro Sánchez'});
+    for(const x of items){ent[x.el]=(ent[x.el]||0)+x.qty;movs.push({id:uid('m'),f:fr,el:x.el,q:x.qty,t:'entrada',ref:'S'+(100+12-w),u:'Almacén'})}
+  }
+  const low={P02:1.4,P03:1.2,P04:1.6,P09:1.1};
+  for(const e of elementos){
+    const day=wk(e.id)/5,target=Math.round(day*(low[e.id]||4+r()*6));
+    const ini=Math.max(0,target+(sal[e.id]||0)-(ent[e.id]||0));
+    movs.push({id:uid('m'),f:addDays(M,-7*12),el:e.id,q:ini,t:'entrada',ref:'Inventario inicial',u:'Almacén'});
+  }
+  solicitudes.push({id:'S112',fecha:addWd(T,-1),estado:'pedida',fechaPedida:addWd(T,-1),fechaRecibida:null,items:[{el:'P04',qty:Math.round(wk('P04'))}],usuario:'Álvaro Sánchez'});
+  movs.sort((a,b)=>a.f.localeCompare(b.f));
+  return{v:1,entidades,tipos,elementos,kits,usuarios,cajeros,movs,solicitudes,cfg:{plazo:3,margen:2,cobertura:10,objMin:15,objMax:17,emailAlmacen:'almacen@empresa.es'}};
+}
+
+/* ---------- almacenamiento (se sustituirá por Supabase) ---------- */
+const KEY='controlCajeros_v1';let D=null,U=null;
+function load(){try{const s=localStorage.getItem(KEY);if(s)D=JSON.parse(s)}catch(e){}if(!D)D=genDemo();try{const u=localStorage.getItem(KEY+'_u');if(u)U=D.usuarios.find(x=>x.id===u)||null}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+function setUser(u){U=u;try{u?localStorage.setItem(KEY+'_u',u.id):localStorage.removeItem(KEY+'_u')}catch(e){}}
+
+/* ---------- cálculos ---------- */
+const E=id=>D.elementos.find(e=>e.id===id)||{nombre:id,codigo:id};
+const ENT=id=>D.entidades.find(e=>e.id===id)||{nombre:id};
+const TIP=id=>D.tipos.find(e=>e.id===id)||{nombre:id};
+const stock=el=>D.movs.reduce((s,m)=>m.el===el?s+m.q:s,0);
+const enCamino=el=>D.solicitudes.filter(s=>s.estado!=='recibida').reduce((s,x)=>s+x.items.filter(i=>i.el===el).reduce((a,i)=>a+i.qty,0),0);
+function consDia(el){const desde=addDays(today(),-28);let q=0;for(const m of D.movs)if(m.el===el&&m.t==='salida'&&m.f>desde)q-=m.q;return q/20}
+function plazoReal(){const rs=D.solicitudes.filter(s=>s.estado==='recibida'&&s.fechaRecibida&&s.fecha>addDays(today(),-120));if(!rs.length)return D.cfg.plazo;return rs.reduce((a,s)=>a+wdBetween(s.fecha,s.fechaRecibida),0)/rs.length}
+function info(el){
+  const e=E(el),st=stock(el),ec=enCamino(el),c=consDia(el),pl=plazoReal();
+  const pp=e.min!=null&&e.min!==''?Number(e.min):Math.ceil(c*(pl+D.cfg.margen));
+  const disp=st+ec,cob=c>0?st/c:Infinity;
+  const estado=st<=0?'agotado':disp<=pp?'bajo':st<=pp?'encamino':'ok';
+  const sug=Math.max(0,Math.ceil(pp+c*D.cfg.cobertura-disp));
+  return{e,st,ec,c,pp,disp,cob,estado,sug,agota:isFinite(cob)?addWd(today(),Math.floor(cob)):null};
+}
+function estCaj(c){const n=c.elems.length,i=c.elems.filter(x=>x.estado==='instalado').length,inc=c.elems.some(x=>x.estado==='incidencia');
+  const est=i===n?'completado':i>0||inc?'encurso':'pendiente';
+  const fin=est==='completado'?c.elems.reduce((m,x)=>x.fecha>m?x.fecha:m,''):null;return{n,i,inc,est,fin}}
+const EST={completado:['Completado','c-ok'],encurso:['En curso','c-acc'],pendiente:['Pendiente','c-mut']};
+const STK={ok:['Correcto','c-ok'],encamino:['Cubierto por pedido','c-mut'],bajo:['Pedir','c-warn'],agotado:['Agotado','c-acc']};
+const chip=([t,c])=>`<span class="chip ${c}">${esc(t)}</span>`;
+const kitOf=(e,t)=>D.kits.find(k=>k.entidad===e&&k.tipo===t);
+
+/* ---------- permisos ---------- */
+const VIEWS=[['panel','Panel'],['cajeros','Cajeros'],['stock','Stock'],['solicitudes','Solicitudes'],['config','Configuración']];
+const canView=v=>U&&(U.rol==='admin'||(U.rol==='consulta'&&v!=='config')||(U.rol==='cliente'&&(v==='panel'||v==='cajeros')));
+const canAct=c=>U&&(U.rol==='admin'||(U.rol==='cliente'&&U.entidad===c.entidad));
+const myCaj=()=>U.rol==='cliente'?D.cajeros.filter(c=>c.entidad===U.entidad):D.cajeros;
+const ROL={admin:'Administrador',cliente:'Cliente',consulta:'Consulta'};
+
+/* ---------- render principal ---------- */
+let view='panel',fil={q:'',ent:'',est:'',lim:40},draft=null,cfgTab='kits',kitSel={e:'E1',t:'T1'},adjOpen=null,incOpen=null,openCaj=null;
+function route(){const h=location.hash.slice(1);view=VIEWS.some(v=>v[0]===h)?h:'panel';if(U&&!canView(view))view='panel';render()}
+function render(){
+  if(!U){$('#who').innerHTML='';$('#nav').innerHTML='';return renderLogin()}
+  $('#who').innerHTML=`${esc(U.nombre)}<br><span style="opacity:.7">${ROL[U.rol]}${U.entidad?' · '+esc(ENT(U.entidad).nombre):''}</span><button class="sm" data-a="logout">Cambiar</button>`;
+  $('#nav').innerHTML=VIEWS.filter(v=>canView(v[0])).map(([k,t])=>`<a href="#${k}" class="${k===view?'on':''}">${t}</a>`).join('');
+  ({panel:vPanel,cajeros:vCajeros,stock:vStock,solicitudes:vSol,config:vConfig})[view]();
+  if(openCaj)drawer(openCaj);
+}
+function renderLogin(){
+  $('#view').innerHTML=`<div class="login"><h1>Entrar</h1><p class="mut">Elige un usuario de ejemplo para ver la app con su rol. Con Supabase cada persona entrará con su email y contraseña.</p>
+  ${D.usuarios.map(u=>`<button data-a="login" data-id="${esc(u.id)}"><span><b>${esc(u.nombre)}</b><br><span class="small mut">${ROL[u.rol]}${u.entidad?' · '+esc(ENT(u.entidad).nombre):''}</span></span><span>›</span></button>`).join('')}</div>`;
+}
+
+/* ---------- panel ejecutivo ---------- */
+function weeks(n){const M=monday(today());return Array.from({length:n},(_,i)=>addDays(M,-7*(n-1-i)))}
+function vPanel(){
+  const cs=myCaj(),es=cs.map(c=>({c,...estCaj(c)}));
+  const tot=cs.length,comp=es.filter(x=>x.est==='completado').length,cur=es.filter(x=>x.est==='encurso').length,pen=tot-comp-cur,inc=es.filter(x=>x.inc).length;
+  const W=weeks(12),wl=W.map(w=>es.filter(x=>x.fin&&monday(x.fin)===w).length);
+  const last=wl[10],avg4=(wl[7]+wl[8]+wl[9]+wl[10])/4,cfg=D.cfg;
+  const inOk=last>=cfg.objMin;const ritmo=avg4>0?Math.ceil(pen/avg4):null;
+  const admin=U.rol!=='cliente';
+  const st=admin?D.elementos.map(e=>info(e.id)):[];const bajos=st.filter(s=>s.estado==='bajo'||s.estado==='agotado');
+  const elw=W.map(w=>{const we=addDays(w,7);let q=0;for(const m of D.movs)if(m.t==='salida'&&m.f>=w&&m.f<we&&(!admin||true)&&(U.rol!=='cliente'||cs.some(c=>c.codigo===m.ref)))q-=m.q;return q});
+  const title=`La semana pasada se completaron ${last} cajeros${inOk?', dentro del objetivo':', por debajo del objetivo'} de ${cfg.objMin}-${cfg.objMax}`;
+  $('#view').innerHTML=`
+  <section class="hero"><p class="mut" style="margin:0">${U.rol==='cliente'?esc(ENT(U.entidad).nombre)+' · ':''}Informe a ${fdl(today())}</p><h1>${esc(title)}</h1>
+  <p class="mut" style="margin:0">Media de las últimas 4 semanas: ${n1(avg4)} cajeros/semana.${ritmo?` A este ritmo, los ${pen} pendientes se terminan en unas ${ritmo} semanas.`:''}${admin&&bajos.length?` <b style="color:var(--acc)">${bajos.length} elementos hay que pedirlos ya.</b>`:''}</p></section>
+  <div class="kpis">
+    <div class="kpi"><span class="small mut">Completados</span><big>${comp}</big><span class="small mut">${tot?Math.round(comp/tot*100):0}% de ${tot}</span></div>
+    <div class="kpi"><span class="small mut">En curso</span><big>${cur}</big><span class="small mut">con algún elemento puesto</span></div>
+    <div class="kpi"><span class="small mut">Pendientes</span><big>${pen}</big><span class="small mut">sin empezar</span></div>
+    <div class="kpi ${inc?'hot':''}"><span class="small mut">Incidencias abiertas</span><big>${inc}</big><span class="small mut">cajeros bloqueados</span></div>
+    ${admin?`<div class="kpi ${bajos.length?'hot':''}"><span class="small mut">Elementos a pedir</span><big>${bajos.length}</big><span class="small mut">de ${st.length} referencias</span></div>
+    <div class="kpi"><span class="small mut">Plazo real de reposición</span><big>${n1(plazoReal())}</big><span class="small mut">días laborables</span></div>`:''}
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>Cajeros completados por semana</h2><p class="sub small mut">Últimas 12 semanas. Franja: objetivo ${cfg.objMin}-${cfg.objMax}.</p><svg class="svgc" id="ch1" role="img" aria-label="Cajeros completados por semana"></svg></div>
+    <div class="card"><h2>Avance por entidad</h2><p class="sub small mut">Cajeros completados, en curso y pendientes.</p><div id="ch2"></div>
+    <div class="legend"><span style="--c:var(--ok)">Completado</span><span style="--c:var(--acc)">En curso</span><span style="--c:color-mix(in srgb,var(--mut) 35%,transparent)">Pendiente</span></div></div>
+  </div>
+  ${admin?`<div class="grid2">
+    <div class="card"><h2>Stock frente al punto de pedido</h2><p class="sub small mut">Barra: stock actual · raya rosa: punto de pedido · derecha: días de cobertura.</p><div id="ch3"></div></div>
+    <div class="card"><h2>Elementos instalados por semana</h2><p class="sub small mut">Unidades que salen del almacén.</p><svg class="svgc" id="ch4" role="img" aria-label="Elementos instalados por semana"></svg></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><h2>Previsión de rotura de stock</h2><p class="sub small mut">Ordenado por la fecha en la que se acabaría cada elemento al ritmo actual.</p>
+  <table class="stack"><thead><tr><th>Elemento</th><th class="n">Stock</th><th class="n">En camino</th><th class="n">Consumo/día</th><th class="n">Cobertura</th><th>Se agota</th><th>Estado</th></tr></thead><tbody>
+  ${[...st].sort((a,b)=>a.cob-b.cob).map(s=>`<tr><td>${esc(s.e.nombre)}</td><td class="n">${s.st}</td><td class="n">${s.ec||''}</td><td class="n">${n1(s.c)}</td><td class="n">${isFinite(s.cob)?n1(s.cob)+' d':'—'}</td><td>${s.agota?fd(s.agota):'—'}</td><td>${chip(STK[s.estado])}</td></tr>`).join('')}
+  </tbody></table></div>`:''}
+  <div class="row noprint"><button data-a="print">Imprimir o guardar PDF</button><button class="sec" data-a="csv" data-k="cajeros">Exportar cajeros (Excel)</button>${admin?'<button class="sec" data-a="csv" data-k="stock">Exportar stock (Excel)</button><button class="sec" data-a="csv" data-k="movs">Exportar movimientos (Excel)</button>':''}</div>`;
+  const ents=U.rol==='cliente'?[ENT(U.entidad)]:D.entidades;
+  $('#ch2').innerHTML=ents.map(en=>{const xs=es.filter(x=>x.c.entidad===en.id),n=xs.length||1,a=xs.filter(x=>x.est==='completado').length,b=xs.filter(x=>x.est==='encurso').length;
+    return`<div class="hb"><span>${esc(en.nombre)}</span><div class="track"><i style="width:${a/n*100}%;background:var(--ok)"></i><i style="width:${b/n*100}%;background:var(--acc)"></i></div><b>${Math.round(a/n*100)}%</b></div>`}).join('');
+  if(admin){const mx=Math.max(1,...st.map(s=>Math.max(s.st,s.pp)))*1.1;
+    $('#ch3').innerHTML=st.map(s=>`<div class="hb"><span title="${esc(s.e.nombre)}">${esc(s.e.nombre)}</span><div class="track"><i style="width:${Math.max(0,s.st)/mx*100}%;background:${s.estado==='bajo'||s.estado==='agotado'?'var(--warn)':'var(--ink)'}"></i><span class="pp" style="left:${s.pp/mx*100}%"></span></div><b>${isFinite(s.cob)?n1(s.cob)+' d':'—'}</b></div>`).join('')}
+  const lab=W.map(w=>fdl(w));
+  const draw=()=>{bars($('#ch1'),lab,wl,[cfg.objMin,cfg.objMax]);if(admin)line($('#ch4'),lab,elw)};
+  draw();chartsDraw=draw;
+}
+let chartsDraw=null;
+function axisMax(v){const m=Math.max(1,...v);const s=m<=10?2:m<=25?5:m<=60?10:m<=150?25:50;return Math.ceil(m*1.1/s)*s}
+function bars(svg,lab,v,band){if(!svg)return;const w=svg.clientWidth||600,h=230,L=30,B=26,T=8;const mx=axisMax([...v,band?band[1]:0]);const y=x=>T+(h-T-B)*(1-x/mx);const bw=(w-L)/v.length;
+  let s='';for(let k=0;k<=4;k++){const val=mx/4*k;s+=`<line x1="${L}" x2="${w}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${Math.round(val)}</text>`}
+  if(band)s+=`<rect x="${L}" width="${w-L}" y="${y(band[1])}" height="${y(band[0])-y(band[1])}" fill="var(--acc)" opacity=".13"/>`;
+  v.forEach((x,i)=>{const bx=L+i*bw+bw*.18,bww=bw*.64;s+=`<rect x="${bx}" y="${y(x)}" width="${bww}" height="${h-B-y(x)}" rx="3" fill="${i===v.length-1?'var(--mut)':band&&x<band[0]?'var(--warn)':'var(--ink)'}"><title>${esc(lab[i])}: ${x}</title></rect>`;
+    if(bw>26)s+=`<text x="${bx+bww/2}" y="${y(x)-4}" font-size="11" text-anchor="middle" fill="var(--ink)">${x}</text>`;
+    if(i%(bw<44?2:1)===0)s+=`<text x="${bx+bww/2}" y="${h-8}" font-size="11" text-anchor="middle" fill="var(--mut)">${esc(lab[i])}</text>`});
+  svg.innerHTML=s}
+function line(svg,lab,v){if(!svg)return;const w=svg.clientWidth||600,h=230,L=34,B=26,T=10,R=10;const mx=axisMax(v);const y=x=>T+(h-T-B)*(1-x/mx);const x=i=>L+(w-L-R)*i/(v.length-1);
+  let s='';for(let k=0;k<=4;k++){const val=mx/4*k;s+=`<line x1="${L}" x2="${w}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-6}" y="${y(val)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${Math.round(val)}</text>`}
+  s+=`<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${v.map((q,i)=>x(i)+','+y(q)).join(' ')}"/>`;
+  v.forEach((q,i)=>{s+=`<circle cx="${x(i)}" cy="${y(q)}" r="3.5" fill="var(--acc)"><title>${esc(lab[i])}: ${q}</title></circle>`;if(i%((w<520)?3:2)===0||i===v.length-1)s+=`<text x="${x(i)}" y="${h-8}" font-size="11" text-anchor="middle" fill="var(--mut)">${esc(lab[i])}</text>`});
+  svg.innerHTML=s}
+const ro=new ResizeObserver(()=>{if(view==='panel'&&chartsDraw)chartsDraw()});ro.observe(document.body);
+
+/* ---------- cajeros ---------- */
+function vCajeros(){
+  const cs=myCaj().map(c=>({c,...estCaj(c)}));const q=fil.q.trim().toLowerCase();
+  const f=cs.filter(x=>(!q||(x.c.codigo+' '+x.c.localidad+' '+x.c.direccion).toLowerCase().includes(q))&&(!fil.ent||x.c.entidad===fil.ent)&&(!fil.est||(fil.est==='incidencia'?x.inc:x.est===fil.est)))
+    .sort((a,b)=>({encurso:0,pendiente:1,completado:2}[a.est]-{encurso:0,pendiente:1,completado:2}[b.est])||(b.fin||'').localeCompare(a.fin||'')||a.c.codigo.localeCompare(b.c.codigo));
+  $('#view').innerHTML=`<div class="row" style="margin-bottom:16px"><h1 class="grow">Cajeros</h1>${U.rol==='admin'?'<button class="acc" data-a="newCaj">Nuevo cajero</button>':''}</div>
+  <div id="newCajBox"></div>
+  <div class="toolbar"><input id="fq" type="search" placeholder="Buscar código, localidad o dirección" value="${esc(fil.q)}" aria-label="Buscar">
+  ${U.rol!=='cliente'?`<select id="fent" aria-label="Entidad"><option value="">Todas las entidades</option>${D.entidades.map(e=>`<option value="${e.id}" ${fil.ent===e.id?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select>`:''}
+  <select id="fest" aria-label="Estado"><option value="">Todos los estados</option>${[['pendiente','Pendientes'],['encurso','En curso'],['completado','Completados'],['incidencia','Con incidencia']].map(([k,t])=>`<option value="${k}" ${fil.est===k?'selected':''}>${t}</option>`).join('')}</select></div>
+  <p class="small mut">${f.length} cajeros</p>
+  <div class="list">${f.slice(0,fil.lim).map(x=>`<button class="it" data-a="open" data-id="${esc(x.c.id)}"><span><b>${esc(x.c.codigo)}</b> · ${esc(ENT(x.c.entidad).nombre)} · ${esc(TIP(x.c.tipo).nombre)}<br><span class="small mut">${esc(x.c.direccion)}, ${esc(x.c.localidad)}</span></span>
+   <span style="text-align:right">${chip(EST[x.est])}${x.inc?' '+chip(['Incidencia','c-warn']):''}<br><span class="small mut">${x.i}/${x.n} elementos${x.fin?' · '+fd(x.fin):''}</span></span><span class="prog"><i style="width:${x.i/x.n*100}%"></i></span></button>`).join('')}</div>
+  ${f.length>fil.lim?`<p><button class="sec" data-a="more">Ver más (${f.length-fil.lim})</button></p>`:''}`;
+  $('#fq').oninput=e=>{fil.q=e.target.value;fil.lim=40;const p=e.target.selectionStart;vCajeros();const n=$('#fq');n.focus();n.setSelectionRange(p,p)};
+  if($('#fent'))$('#fent').onchange=e=>{fil.ent=e.target.value;vCajeros()};
+  $('#fest').onchange=e=>{fil.est=e.target.value;vCajeros()};
+}
+function newCajForm(){
+  $('#newCajBox').innerHTML=`<form class="card form" id="fCaj" style="margin-bottom:18px"><label>Código<input name="codigo" required></label>
+  <label>Entidad<select name="entidad">${D.entidades.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></label>
+  <label>Tipo de cajero<select name="tipo">${D.tipos.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></label>
+  <label>Dirección<input name="direccion" required></label><label>Localidad<input name="localidad" required></label>
+  <div class="row"><button>Crear con su kit</button><button type="button" class="sec" data-a="cancelCaj">Cancelar</button></div></form>`;
+  $('#fCaj').onsubmit=ev=>{ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target));
+    if(D.cajeros.some(c=>c.codigo.toLowerCase()===f.codigo.trim().toLowerCase()))return toast('Ya existe un cajero con ese código');
+    const k=kitOf(f.entidad,f.tipo);if(!k||!k.items.length)return toast('No hay kit definido para esa entidad y tipo. Créalo en Configuración.');
+    D.cajeros.unshift({id:uid('C'),codigo:f.codigo.trim(),entidad:f.entidad,tipo:f.tipo,direccion:f.direccion.trim(),localidad:f.localidad.trim(),alta:today(),elems:k.items.map(x=>({el:x.el,qty:x.qty,estado:'pendiente',fecha:null,usuario:null,serie:'',nota:''}))});
+    save();toast('Cajero creado con '+k.items.length+' elementos');vCajeros()};
+}
+function drawer(id){
+  const c=D.cajeros.find(x=>x.id===id);if(!c){closeD();return}openCaj=id;const s=estCaj(c),act=canAct(c);
+  $('#pane').innerHTML=`<div class="row"><h2 class="grow">${esc(c.codigo)}</h2><button class="sec sm" data-a="close" aria-label="Cerrar">Cerrar</button></div>
+  <p class="mut" style="margin:6px 0">${esc(ENT(c.entidad).nombre)} · ${esc(TIP(c.tipo).nombre)}<br>${esc(c.direccion)}, ${esc(c.localidad)} · alta ${fd(c.alta)}</p>
+  <p>${chip(EST[s.est])} <span class="small mut">${s.i} de ${s.n} elementos instalados</span></p>
+  ${act&&s.i<s.n?'<button class="acc" data-a="instAll" style="width:100%;margin:4px 0 6px">Marcar todo lo pendiente como instalado</button>':''}
+  ${c.elems.map(x=>{const e=E(x.el);return`<div class="el"><div class="row"><span class="grow"><b>${esc(e.nombre)}</b> × ${x.qty}<br><span class="small mut">${esc(e.codigo)}${x.fecha?' · '+fd(x.fecha)+' · '+esc(x.usuario||''):''}${x.serie?' · S/N '+esc(x.serie):''}</span></span>
+    ${x.estado==='instalado'?chip(['Instalado','c-ok']):x.estado==='incidencia'?chip(['Incidencia','c-warn']):chip(['Pendiente','c-mut'])}</div>
+    ${x.nota?`<span class="small" style="color:var(--warn)">${esc(x.nota)}</span>`:''}
+    ${act?`<div class="row">${x.estado!=='instalado'?`<input class="sm" placeholder="Nº de serie (opcional)" id="sn-${x.el}" style="flex:1 1 140px;min-height:36px;padding:5px 9px"><button class="sm" data-a="inst" data-el="${x.el}">Instalado</button>`:''}
+      ${x.estado==='pendiente'?`<button class="sm sec" data-a="inc" data-el="${x.el}">Incidencia</button>`:''}${x.estado!=='pendiente'?`<button class="sm sec" data-a="undo" data-el="${x.el}">Deshacer</button>`:''}</div>
+      ${incOpen===x.el?`<div class="row"><input id="incN" placeholder="Qué pasa (p. ej. sin acceso)" style="flex:1 1 200px"><button class="sm" data-a="incOk" data-el="${x.el}">Guardar</button></div>`:''}`:''}</div>`}).join('')}`;
+  $('#drawer').classList.add('on');if(incOpen&&$('#incN'))$('#incN').focus();
+}
+function closeD(){openCaj=null;incOpen=null;$('#drawer').classList.remove('on')}
+function install(c,x,serie){const st=stock(x.el);if(st<x.qty){toast(`No hay stock de ${E(x.el).nombre}: quedan ${st}`);return false}
+  x.estado='instalado';x.fecha=today();x.usuario=U.nombre;x.serie=serie||x.serie;x.nota='';D.movs.push({id:uid('m'),f:today(),el:x.el,q:-x.qty,t:'salida',ref:c.codigo,u:U.nombre});return true}
+
+/* ---------- stock ---------- */
+function vStock(){
+  const st=D.elementos.map(e=>info(e.id)),adm=U.rol==='admin',bajos=st.filter(s=>s.sug>0&&(s.estado==='bajo'||s.estado==='agotado'));
+  $('#view').innerHTML=`<div class="row" style="margin-bottom:8px"><h1 class="grow">Stock</h1>${adm&&bajos.length?`<button class="acc" data-a="mkSol">Pedir lo necesario (${bajos.length})</button>`:''}</div>
+  <p class="mut">Punto de pedido = consumo diario de las últimas 4 semanas × (plazo real de reposición ${n1(plazoReal())} días + ${D.cfg.margen} días de margen). Se tiene en cuenta lo que ya está en camino.</p>
+  <div class="card scroll" style="margin-bottom:18px"><table class="stack"><thead><tr><th>Elemento</th><th class="n">Stock</th><th class="n">En camino</th><th class="n">Consumo/día</th><th class="n">Punto de pedido</th><th class="n">Cobertura</th><th>Estado</th>${adm?'<th></th>':''}</tr></thead><tbody>
+  ${st.map(s=>`<tr><td><b>${esc(s.e.nombre)}</b><br><span class="small mut">${esc(s.e.codigo)}</span></td><td class="n"><b>${s.st}</b></td><td class="n">${s.ec||''}</td><td class="n">${n1(s.c)}</td><td class="n">${s.pp}${s.e.min!=null&&s.e.min!==''?' <span class="small mut">(fijo)</span>':''}</td><td class="n">${isFinite(s.cob)?n1(s.cob)+' d':'—'}</td><td>${chip(STK[s.estado])}</td>${adm?`<td><button class="sm sec" data-a="adj" data-el="${s.e.id}">Ajustar</button></td>`:''}</tr>
+  ${adjOpen===s.e.id?`<tr><td colspan="8"><form class="form" id="fAdj"><label>Cantidad (+ entra, − sale)<input name="q" type="number" required></label><label>Motivo<input name="m" placeholder="Recuento, rotura, devolución…" required></label><div class="row"><button>Guardar ajuste</button><button type="button" class="sec" data-a="adjX">Cancelar</button></div></form></td></tr>`:''}`).join('')}
+  </tbody></table></div>
+  <h2 style="margin-bottom:10px">Últimos movimientos</h2>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Elemento</th><th class="n">Cantidad</th><th>Tipo</th><th>Referencia</th><th>Usuario</th></tr></thead><tbody>
+  ${[...D.movs].sort((a,b)=>b.f.localeCompare(a.f)).slice(0,40).map(m=>`<tr><td>${fd(m.f)}</td><td>${esc(E(m.el).nombre)}</td><td class="n" style="color:${m.q<0?'var(--warn)':'var(--ok)'}">${m.q>0?'+':''}${m.q}</td><td>${esc(m.t)}</td><td>${esc(m.ref)}</td><td>${esc(m.u)}</td></tr>`).join('')}</tbody></table></div>`;
+  if($('#fAdj'))$('#fAdj').onsubmit=ev=>{ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target)),q=Math.round(Number(f.q));if(!q)return;
+    D.movs.push({id:uid('m'),f:today(),el:adjOpen,q,t:'ajuste',ref:f.m,u:U.nombre});adjOpen=null;save();toast('Ajuste guardado');vStock()};
+}
+
+/* ---------- solicitudes ---------- */
+function solText(s){return`Solicitud de material ${s.id} (${fd(s.fecha)})\n\n`+s.items.map(i=>`- ${E(i.el).codigo} ${E(i.el).nombre}: ${i.qty} uds`).join('\n')+`\n\nPara instalaciones en cajeros. Gracias.\n${U.nombre}`}
+function vSol(){
+  const adm=U.rol==='admin';const ss=[...D.solicitudes].sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.id.localeCompare(a.id));
+  const ESTS={solicitada:['Solicitada','c-acc'],pedida:['Pedida por almacén','c-warn'],recibida:['Recibida','c-ok']};
+  $('#view').innerHTML=`<div class="row" style="margin-bottom:8px"><h1 class="grow">Solicitudes a almacén</h1>${adm&&!draft?'<button class="acc" data-a="solNew">Nueva solicitud</button>':''}</div>
+  <p class="mut">Plazo real medio desde que se solicita hasta que llega: <b>${n1(plazoReal())} días laborables</b>. Al marcar una solicitud como recibida, el stock se suma solo.</p>
+  ${draft?`<form class="card" id="fSol" style="margin-bottom:18px"><h2>Nueva solicitud</h2><p class="small mut">Cantidades sugeridas para cubrir ${D.cfg.cobertura} días de consumo además del punto de pedido. Cámbialas si quieres.</p>
+   <table class="stack"><thead><tr><th>Elemento</th><th class="n">Stock</th><th class="n">Sugerido</th><th>Pedir</th></tr></thead><tbody>
+   ${D.elementos.map(e=>{const s=info(e.id);return`<tr><td>${esc(e.nombre)}</td><td class="n">${s.st}</td><td class="n">${s.sug||''}</td><td><input type="number" min="0" name="${e.id}" value="${draft[e.id]||''}" style="max-width:110px" aria-label="Cantidad ${esc(e.nombre)}"></td></tr>`}).join('')}</tbody></table>
+   <div class="row" style="margin-top:12px"><button>Crear solicitud</button><button type="button" class="sec" data-a="solX">Cancelar</button></div></form>`:''}
+  <div class="list">${ss.map(s=>`<div class="card"><div class="row"><b class="grow">${esc(s.id)} · ${fd(s.fecha)}</b>${chip(ESTS[s.estado])}</div>
+   <p class="small" style="margin:8px 0">${s.items.map(i=>`${esc(E(i.el).nombre)} <b>× ${i.qty}</b>`).join(' · ')}</p>
+   <p class="small mut" style="margin:0 0 8px">${s.fechaPedida?'Pedida '+fd(s.fechaPedida):''}${s.fechaRecibida?' · Recibida '+fd(s.fechaRecibida)+' · '+wdBetween(s.fecha,s.fechaRecibida)+' días laborables':''}</p>
+   ${adm&&s.estado!=='recibida'?`<div class="row">${s.estado==='solicitada'?`<button class="sm sec" data-a="solPed" data-id="${esc(s.id)}">Almacén ya lo ha pedido</button>`:''}
+   <input type="date" class="sm" id="rd-${esc(s.id)}" value="${today()}" style="width:auto;min-height:36px;padding:4px 8px" aria-label="Fecha de recepción"><button class="sm" data-a="solRec" data-id="${esc(s.id)}">Recibida</button>
+   <button class="sm sec" data-a="solCopy" data-id="${esc(s.id)}">Copiar texto</button><a class="small" href="mailto:${esc(D.cfg.emailAlmacen)}?subject=${encodeURIComponent('Solicitud de material '+s.id)}&body=${encodeURIComponent(solText(s))}">Enviar por email a ${esc(D.cfg.emailAlmacen)}</a></div>`:''}</div>`).join('')}</div>`;
+  if($('#fSol'))$('#fSol').onsubmit=ev=>{ev.preventDefault();const f=new FormData(ev.target);const items=D.elementos.map(e=>({el:e.id,qty:Math.round(Number(f.get(e.id))||0)})).filter(i=>i.qty>0);
+    if(!items.length)return toast('Pon al menos una cantidad');const n=D.solicitudes.reduce((m,s)=>Math.max(m,parseInt(s.id.slice(1))||0),99)+1;
+    D.solicitudes.push({id:'S'+n,fecha:today(),estado:'solicitada',fechaPedida:null,fechaRecibida:null,items,usuario:U.nombre});draft=null;save();toast('Solicitud S'+n+' creada. Envíala a almacén.');vSol()};
+}
+function newDraft(){draft={};for(const e of D.elementos){const s=info(e.id);if(s.sug>0&&(s.estado==='bajo'||s.estado==='agotado'))draft[e.id]=s.sug}}
+
+/* ---------- configuración ---------- */
+function vConfig(){
+  const tabs=[['kits','Kits'],['elementos','Elementos'],['catalogo','Entidades y tipos'],['usuarios','Usuarios'],['param','Parámetros'],['datos','Datos']];
+  let h=`<h1 style="margin-bottom:16px">Configuración</h1><div class="subtabs">${tabs.map(([k,t])=>`<button class="${k===cfgTab?'on':''}" data-a="cfgTab" data-k="${k}">${t}</button>`).join('')}</div>`;
+  if(cfgTab==='kits'){const k=kitOf(kitSel.e,kitSel.t);
+    h+=`<p class="mut">Qué lleva cada cajero según su entidad y tipo. Los cambios se aplican a los cajeros que se den de alta a partir de ahora.</p>
+    <div class="card scroll" style="margin-bottom:16px"><table><thead><tr><th>Entidad</th>${D.tipos.map(t=>`<th>${esc(t.nombre)}</th>`).join('')}</tr></thead><tbody>
+    ${D.entidades.map(e=>`<tr><td>${esc(e.nombre)}</td>${D.tipos.map(t=>{const kk=kitOf(e.id,t.id),n=kk?kk.items.reduce((a,i)=>a+i.qty,0):0;return`<td><button class="sm ${kitSel.e===e.id&&kitSel.t===t.id?'':'sec'}" data-a="kitSel" data-e="${e.id}" data-t="${t.id}">${n?n+' uds':'Sin kit'}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+    <form class="card" id="fKit"><h2>${esc(ENT(kitSel.e).nombre)} · ${esc(TIP(kitSel.t).nombre)}</h2><p class="small mut">Pon 0 o deja vacío lo que no lleva.</p>
+    <table class="stack"><thead><tr><th>Elemento</th><th>Cantidad</th></tr></thead><tbody>${D.elementos.map(e=>{const q=k?.items.find(i=>i.el===e.id)?.qty||'';return`<tr><td>${esc(e.nombre)} <span class="small mut">${esc(e.codigo)}</span></td><td><input type="number" min="0" name="${e.id}" value="${q}" style="max-width:110px" aria-label="Cantidad ${esc(e.nombre)}"></td></tr>`}).join('')}</tbody></table>
+    <button style="margin-top:12px">Guardar kit</button></form>`}
+  if(cfgTab==='elementos'){h+=`<div class="card scroll" style="margin-bottom:16px"><table class="stack"><thead><tr><th>Código</th><th>Elemento</th><th>Punto de pedido fijo</th></tr></thead><tbody>
+    ${D.elementos.map(e=>`<tr><td>${esc(e.codigo)}</td><td>${esc(e.nombre)}</td><td><input type="number" min="0" data-min="${e.id}" value="${e.min??''}" placeholder="Automático (${info(e.id).pp})" style="max-width:200px" aria-label="Mínimo ${esc(e.nombre)}"></td></tr>`).join('')}</tbody></table></div>
+    <form class="card form" id="fEl"><label>Código<input name="codigo" required></label><label>Nombre<input name="nombre" required></label><label>Stock inicial<input name="st" type="number" min="0" value="0"></label><button>Añadir elemento</button></form>`}
+  if(cfgTab==='catalogo'){h+=`<div class="grid2"><div class="card"><h2>Entidades</h2><ul>${D.entidades.map(e=>`<li>${esc(e.nombre)}</li>`).join('')}</ul><form class="row" id="fEnt"><input name="n" placeholder="Nueva entidad" required style="flex:1"><button>Añadir</button></form></div>
+    <div class="card"><h2>Tipos de cajero</h2><ul>${D.tipos.map(e=>`<li>${esc(e.nombre)}</li>`).join('')}</ul><form class="row" id="fTip"><input name="n" placeholder="Nuevo tipo" required style="flex:1"><button>Añadir</button></form></div></div>`}
+  if(cfgTab==='usuarios'){h+=`<p class="mut">Administrador: todo. Cliente: ve y marca solo los cajeros de su entidad. Consulta: panel, cajeros, stock y solicitudes sin poder cambiar nada.</p>
+    <div class="card scroll" style="margin-bottom:16px"><table class="stack"><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Entidad</th><th></th></tr></thead><tbody>
+    ${D.usuarios.map(u=>`<tr><td>${esc(u.nombre)}</td><td>${esc(u.email)}</td><td>${ROL[u.rol]}</td><td>${u.entidad?esc(ENT(u.entidad).nombre):''}</td><td>${u.id!==U.id?`<button class="sm sec" data-a="userDel" data-id="${esc(u.id)}">Quitar</button>`:''}</td></tr>`).join('')}</tbody></table></div>
+    <form class="card form" id="fUser"><label>Nombre<input name="nombre" required></label><label>Email<input name="email" type="email"></label>
+    <label>Rol<select name="rol"><option value="cliente">Cliente</option><option value="consulta">Consulta</option><option value="admin">Administrador</option></select></label>
+    <label>Entidad (clientes)<select name="entidad">${D.entidades.map(e=>`<option value="${e.id}">${esc(e.nombre)}</option>`).join('')}</select></label><button>Añadir usuario</button></form>`}
+  if(cfgTab==='param'){const c=D.cfg;h+=`<form class="card form" id="fPar">
+    <label>Plazo de entrega si aún no hay histórico (días laborables)<input name="plazo" type="number" min="1" value="${c.plazo}"></label>
+    <label>Margen de seguridad (días)<input name="margen" type="number" min="0" value="${c.margen}"></label>
+    <label>Cada pedido cubre (días de consumo)<input name="cobertura" type="number" min="1" value="${c.cobertura}"></label>
+    <label>Objetivo semanal mínimo<input name="objMin" type="number" min="0" value="${c.objMin}"></label>
+    <label>Objetivo semanal máximo<input name="objMax" type="number" min="0" value="${c.objMax}"></label>
+    <label>Email de almacén<input name="emailAlmacen" type="email" value="${esc(c.emailAlmacen)}"></label><button>Guardar</button></form>`}
+  if(cfgTab==='datos'){h+=`<div class="card"><h2>Datos</h2><p class="mut">Copia de seguridad del prototipo. Cuando conectemos Supabase, los datos estarán en la base de datos compartida.</p>
+    <div class="row"><button data-a="expJSON">Descargar copia</button><button class="sec" data-a="impJSON">Cargar copia</button><button class="sec" data-a="reset">${resetArm?'Pulsa otra vez para confirmar':'Volver a los datos de ejemplo'}</button></div></div>`}
+  $('#view').innerHTML=h;
+  const on=(id,fn)=>{const f=$(id);if(f)f.onsubmit=ev=>{ev.preventDefault();fn(Object.fromEntries(new FormData(ev.target)),ev.target);save();vConfig()}};
+  on('#fKit',f=>{const items=D.elementos.map(e=>({el:e.id,qty:Math.round(Number(f[e.id])||0)})).filter(i=>i.qty>0);let k=kitOf(kitSel.e,kitSel.t);if(!k){k={id:kitSel.e+'-'+kitSel.t,entidad:kitSel.e,tipo:kitSel.t,items:[]};D.kits.push(k)}k.items=items;toast('Kit guardado')});
+  on('#fEl',f=>{const id=uid('P');D.elementos.push({id,codigo:f.codigo.trim(),nombre:f.nombre.trim(),min:null});const q=Math.round(Number(f.st)||0);if(q)D.movs.push({id:uid('m'),f:today(),el:id,q,t:'entrada',ref:'Stock inicial',u:U.nombre});toast('Elemento añadido')});
+  on('#fEnt',f=>{D.entidades.push({id:uid('E'),nombre:f.n.trim()});toast('Entidad añadida')});
+  on('#fTip',f=>{D.tipos.push({id:uid('T'),nombre:f.n.trim()});toast('Tipo añadido')});
+  on('#fUser',f=>{D.usuarios.push({id:uid('u'),nombre:f.nombre.trim(),email:f.email.trim(),rol:f.rol,entidad:f.rol==='cliente'?f.entidad:undefined});toast('Usuario añadido')});
+  on('#fPar',f=>{for(const k of['plazo','margen','cobertura','objMin','objMax'])D.cfg[k]=Math.max(0,Number(f[k])||0);D.cfg.emailAlmacen=f.emailAlmacen.trim();toast('Parámetros guardados')});
+  document.querySelectorAll('[data-min]').forEach(i=>i.onchange=()=>{const e=E(i.dataset.min);e.min=i.value===''?null:Math.max(0,Math.round(Number(i.value)));save();toast('Punto de pedido actualizado')});
+}
+let resetArm=false;
+
+/* ---------- exportar ---------- */
+function dl(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const csvC=v=>{const s=String(v??'');return/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+function csv(k){let rows;
+  if(k==='cajeros')rows=[['Código','Entidad','Tipo','Dirección','Localidad','Estado','Instalados','Total','Incidencia','Fecha fin']].concat(myCaj().map(c=>{const s=estCaj(c);return[c.codigo,ENT(c.entidad).nombre,TIP(c.tipo).nombre,c.direccion,c.localidad,EST[s.est][0],s.i,s.n,s.inc?'Sí':'',fd(s.fin)]}));
+  if(k==='stock')rows=[['Código','Elemento','Stock','En camino','Consumo/día','Punto de pedido','Cobertura (días)','Estado']].concat(D.elementos.map(e=>{const s=info(e.id);return[e.codigo,e.nombre,s.st,s.ec,n1(s.c),s.pp,isFinite(s.cob)?n1(s.cob):'',STK[s.estado][0]]}));
+  if(k==='movs')rows=[['Fecha','Código','Elemento','Cantidad','Tipo','Referencia','Usuario']].concat(D.movs.map(m=>[fd(m.f),E(m.el).codigo,E(m.el).nombre,m.q,m.t,m.ref,m.u]));
+  dl(`${k}_${today()}.csv`,'﻿'+rows.map(r=>r.map(csvC).join(';')).join('\r\n'),'text/csv;charset=utf-8');}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-a]');if(!b){if(ev.target.id==='drawer'){closeD();}return}
+  const a=b.dataset.a,c=openCaj&&D.cajeros.find(x=>x.id===openCaj),x=c&&b.dataset.el&&c.elems.find(y=>y.el===b.dataset.el);
+  switch(a){
+    case'login':setUser(D.usuarios.find(u=>u.id===b.dataset.id));route();break;
+    case'logout':setUser(null);closeD();render();break;
+    case'open':incOpen=null;drawer(b.dataset.id);break;
+    case'close':closeD();break;
+    case'more':fil.lim+=60;vCajeros();break;
+    case'newCaj':newCajForm();break;
+    case'cancelCaj':$('#newCajBox').innerHTML='';break;
+    case'inst':if(x&&install(c,x,$('#sn-'+x.el)?.value.trim())){save();toast(E(x.el).nombre+' instalado');incOpen=null;render()}break;
+    case'instAll':{let n=0,f=0;for(const y of c.elems)if(y.estado!=='instalado'){if(stock(y.el)>=y.qty){install(c,y,'');n++}else f++}save();toast(n+' elementos instalados'+(f?` · ${f} sin stock`:''));render();break}
+    case'inc':incOpen=x.el;drawer(openCaj);break;
+    case'incOk':{const t=$('#incN').value.trim();if(!t)return toast('Escribe qué pasa');x.estado='incidencia';x.nota=t;x.fecha=today();x.usuario=U.nombre;incOpen=null;save();render();break}
+    case'undo':if(x.estado==='instalado')D.movs.push({id:uid('m'),f:today(),el:x.el,q:x.qty,t:'devolución',ref:c.codigo,u:U.nombre});Object.assign(x,{estado:'pendiente',fecha:null,usuario:null,serie:'',nota:''});save();render();break;
+    case'adj':adjOpen=adjOpen===b.dataset.el?null:b.dataset.el;vStock();break;
+    case'adjX':adjOpen=null;vStock();break;
+    case'mkSol':newDraft();location.hash='solicitudes';if(view==='solicitudes')vSol();break;
+    case'solNew':newDraft();vSol();break;
+    case'solX':draft=null;vSol();break;
+    case'solPed':{const s=D.solicitudes.find(y=>y.id===b.dataset.id);s.estado='pedida';s.fechaPedida=today();save();vSol();break}
+    case'solRec':{const s=D.solicitudes.find(y=>y.id===b.dataset.id),f=$('#rd-'+s.id).value||today();if(f<s.fecha)return toast('La fecha no puede ser anterior a la solicitud');
+      s.estado='recibida';s.fechaRecibida=f;s.fechaPedida=s.fechaPedida||s.fecha;for(const i of s.items)D.movs.push({id:uid('m'),f,el:i.el,q:i.qty,t:'entrada',ref:s.id,u:U.nombre});save();toast('Material sumado al stock');vSol();break}
+    case'solCopy':{const s=D.solicitudes.find(y=>y.id===b.dataset.id);navigator.clipboard.writeText(solText(s)).then(()=>toast('Texto copiado'),()=>toast('No se pudo copiar'));break}
+    case'cfgTab':cfgTab=b.dataset.k;resetArm=false;vConfig();break;
+    case'kitSel':kitSel={e:b.dataset.e,t:b.dataset.t};vConfig();break;
+    case'userDel':D.usuarios=D.usuarios.filter(u=>u.id!==b.dataset.id);save();vConfig();break;
+    case'expJSON':dl(`control-cajeros_${today()}.json`,JSON.stringify(D),'application/json');break;
+    case'impJSON':$('#fileImp').click();break;
+    case'reset':if(!resetArm){resetArm=true;vConfig();break}resetArm=false;D=genDemo();save();setUser(D.usuarios[0]);toast('Datos de ejemplo restaurados');render();break;
+    case'print':window.print();break;
+    case'csv':csv(b.dataset.k);break;
+  }
+});
+$('#fileImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.cajeros||!d.elementos)throw 0;D=d;save();toast('Copia cargada');render()}catch(_){toast('Ese archivo no es una copia válida')}e.target.value=''};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openCaj)closeD()});
+window.addEventListener('hashchange',()=>{closeD();route()});
+load();route();
+}
+</script>
+</body>
+</html>
