@@ -240,8 +240,8 @@ function vPanel(){
   const cfg2=D.cfg;
   $('#view').innerHTML=`
   ${U.rol!=='cliente'?`<div class="toolbar noprint"><label style="flex:1 1 220px">Informe de<select id="pEnt"><option value="">Todas las entidades</option>${D.entidades.map(e=>`<option value="${e.id}" ${pEnt===e.id?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></label><button data-a="print" style="align-self:end">Sacar informe (PDF)</button></div>`:''}
-  <div class="phead"><img src="${esc(cfg2.logo||'logo.jpg')}" alt="Logo"><div><b style="font-size:20px">${esc(cfg2.empresa||'')}</b><br>Informe de instalaciones en cajeros${entSel?' · '+esc(ENT(entSel).nombre):' · Todas las entidades'}<br><span class="small">${fd(today())}</span></div></div>
-  <section class="hero"><p class="mut" style="margin:0">${entSel?esc(ENT(entSel).nombre)+' · ':''}Informe a ${fdl(today())}</p><h1>${esc(title)}</h1>
+  <div class="phead"><img src="${esc(cfg2.logo||'logo.jpg')}" alt="Logo"><div><b style="font-size:20px">${esc(cfg2.empresa||'')}</b><br>Informe de instalaciones en cajeros${entSel?' &nbsp;·&nbsp; '+esc(ENT(entSel).nombre):' &nbsp;·&nbsp; Todas las entidades'}<br><span class="small">${fd(today())}</span></div></div>
+  <section class="hero"><p class="mut" style="margin:0">${entSel?esc(ENT(entSel).nombre)+' &nbsp;·&nbsp; ':''}Informe a ${fdl(today())}</p><h1>${esc(title)}</h1>
   <p class="mut" style="margin:0">Media de las últimas 4 semanas: ${n1(avg4)} cajeros/semana.${ritmo?` A este ritmo, los ${pen} pendientes se terminan en unas ${ritmo} semanas.`:''}${admin&&bajos.length?` <b style="color:var(--hot)">${bajos.length} elementos hay que pedirlos ya.</b>`:''}</p></section>
   <div class="kpis">
     <div class="kpi"><span class="small mut">Completados</span><big>${comp}</big><span class="small mut">${tot?Math.round(comp/tot*100):0}% de ${tot}</span></div>
