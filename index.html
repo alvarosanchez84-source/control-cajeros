@@ -233,6 +233,7 @@ function vPanel(){
   const last=wl[10],avg4=(wl[7]+wl[8]+wl[9]+wl[10])/4,cfg=D.cfg;
   const inOk=last>=cfg.objMin;const ritmo=avg4>0?Math.ceil(pen/avg4):null;
   const admin=U.rol!=='cliente'&&!entSel;const codes=new Set(cs.map(c=>c.codigo));
+  const incs=[];for(const c of cs)for(const x of c.elems)if(x.estado==='incidencia')incs.push({c,el:E(x.el).nombre,nota:x.nota||'Sin detalle',f:x.fecha||today()});incs.sort((a,b)=>a.f.localeCompare(b.f));
   const st=admin?D.elementos.map(e=>info(e.id)):[];const bajos=st.filter(s=>s.estado==='bajo'||s.estado==='agotado');
   const elw=W.map(w=>{const we=addDays(w,7);let q=0;for(const m of D.movs)if(m.t==='salida'&&m.f>=w&&m.f<we&&codes.has(m.ref))q-=m.q;return q});
   const cfg2=D.cfg;
@@ -240,13 +241,7 @@ function vPanel(){
   ${U.rol!=='cliente'?`<div class="toolbar noprint"><label style="flex:1 1 220px">Informe de<select id="pEnt"><option value="">Todas las entidades</option>${D.entidades.map(e=>`<option value="${e.id}" ${pEnt===e.id?'selected':''}>${esc(e.nombre)}</option>`).join('')}</select></label><button data-a="print" style="align-self:end">Sacar informe (PDF)</button></div>`:''}
   <div class="phead"><img src="${esc(cfg2.logo||'logo.jpg')}" alt="Logo"><span style="margin-left:auto;text-align:right" class="small">Fecha de emisión<br><b>${fd(today())}</b></span></div>
   <section class="hero"><h1>Informe ejecutivo de instalaciones</h1><p class="mut" style="margin:0">${entSel?esc(ENT(entSel).nombre):'Todas las entidades'} &nbsp;·&nbsp; situación a ${pd(today()).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})}</p>
-  <div class="card" style="margin-top:12px"><h3 style="margin-bottom:8px">Resumen</h3><ul style="margin:0;padding-left:20px;display:grid;gap:4px">
-   <li><b>Avance:</b> ${comp} de ${tot} cajeros completados (${tot?Math.round(comp/tot*100):0}%), ${cur} en curso y ${pen} pendientes.</li>
-   <li><b>Ritmo:</b> ${n1(avg4)} cajeros/semana de media en las últimas 4 semanas; ${last} la semana anterior${entSel?'':` (objetivo ${cfg.objMin}-${cfg.objMax}: ${inOk?'cumplido':'no cumplido'})`}.</li>
-   ${ritmo?`<li><b>Previsión:</b> finalización de los pendientes en torno al ${fd(addWd(today(),ritmo*5))} (${ritmo} semanas).</li>`:''}
-   <li><b>Incidencias abiertas:</b> ${inc?inc+' cajeros bloqueados':'ninguna'}.</li>
-   ${admin?`<li><b>Material:</b> ${bajos.length?bajos.length+' referencias por debajo del punto de pedido':'stock suficiente en todas las referencias'}; plazo real de reposición ${n1(plazoReal())} días laborables.</li>`:''}
-  </ul></div></section>
+</section>
   <div class="kpis">
     <div class="kpi"><span class="small mut">Completados</span><big>${comp}</big><span class="small mut">${tot?Math.round(comp/tot*100):0}% de ${tot}</span></div>
     <div class="kpi"><span class="small mut">En curso</span><big>${cur}</big><span class="small mut">con algún elemento puesto</span></div>
@@ -260,6 +255,14 @@ function vPanel(){
     <div class="card"><h2>Avance por entidad</h2><p class="sub small mut">Cajeros completados, en curso y pendientes.</p><div id="ch2"></div>
     <div class="legend"><span style="--c:var(--ok)">Completado</span><span style="--c:var(--acc)">En curso</span><span style="--c:color-mix(in srgb,var(--mut) 35%,transparent)">Pendiente</span></div></div>
   </div>
+  <div class="card" style="margin-bottom:16px"><h2 style="margin-bottom:10px">Resumen</h2><ul style="margin:0;padding-left:20px;display:grid;gap:4px">
+   <li><b>Avance:</b> ${comp} de ${tot} cajeros completados (${tot?Math.round(comp/tot*100):0}%), ${cur} en curso y ${pen} pendientes.</li>
+   <li><b>Ritmo:</b> ${n1(avg4)} cajeros/semana de media en las últimas 4 semanas; ${last} la semana anterior${entSel?'':` (objetivo ${cfg.objMin}-${cfg.objMax}: ${inOk?'cumplido':'no cumplido'})`}.</li>
+   ${ritmo?`<li><b>Previsión:</b> finalización de los pendientes en torno al ${fd(addWd(today(),ritmo*5))} (${ritmo} semanas).</li>`:''}
+   <li><b>Incidencias abiertas:</b> ${inc?`${inc} ${inc===1?'cajero bloqueado':'cajeros bloqueados'}: `+incs.map(x=>`${esc(x.c.codigo)} (${esc(x.nota)})`).join('; '):'ninguna'}.</li>
+   ${admin?`<li><b>Material:</b> ${bajos.length?bajos.length+' referencias por debajo del punto de pedido':'stock suficiente en todas las referencias'}; plazo real de reposición ${n1(plazoReal())} días laborables.</li>`:''}
+  </ul></div>
+  ${incs.length?`<div class="card" style="margin-bottom:16px"><h2>Incidencias abiertas</h2><p class="sub small mut">Cajeros que no se pueden terminar y por qué.</p><table class="stack"><thead><tr><th>Cajero</th><th>Localidad</th><th>Elemento afectado</th><th>Motivo</th><th>Desde</th><th class="n">Días</th></tr></thead><tbody>${incs.map(x=>`<tr><td><b>${esc(x.c.codigo)}</b>${entSel?'':'<br><span class="small mut">'+esc(ENT(x.c.entidad).nombre)+'</span>'}</td><td>${esc(x.c.localidad)}</td><td>${esc(x.el)}</td><td>${esc(x.nota)}</td><td>${fd(x.f)}</td><td class="n">${wdBetween(x.f,today())}</td></tr>`).join('')}</tbody></table></div>`:''}
   ${admin?`<div class="grid2">
     <div class="card"><h2>Stock frente al punto de pedido</h2><p class="sub small mut">Barra: stock actual · raya roja: punto de pedido · derecha: días de cobertura.</p><div id="ch3"></div></div>
     <div class="card"><h2>Elementos instalados por semana</h2><p class="sub small mut">Unidades que salen del almacén.</p><svg class="svgc" id="ch4" role="img" aria-label="Elementos instalados por semana"></svg></div>
